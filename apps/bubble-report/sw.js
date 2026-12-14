@@ -2,7 +2,7 @@
 // The weather and place search come from Open-Meteo and are not cached here:
 // the app keeps its own saved copy of the last forecast for each spot.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'br-v1';
+const VERSION = 'br-v2';
 const FILES = [
   './',
   'index.html',
