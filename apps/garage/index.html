@@ -95,6 +95,9 @@ main.wrap{padding-top:12px;padding-bottom:calc(160px + env(safe-area-inset-botto
 .kbb{font-size:13px;color:var(--grn);font-weight:600;margin-top:2px}.chead .kbb{margin:4px 0 0}
 .irow .hint{font-style:normal;font-size:12px;color:var(--mute);line-height:1.35;margin-top:2px}
 .pill.unset{background:var(--card2);color:#d1d1d6}a.r.setup{color:inherit;text-decoration:none}.chev{color:var(--mute);font-size:22px;line-height:1}
+.gv{margin:2px 0 6px}.gv span{display:block;color:var(--mute);font-size:14px}.gv b{display:block;font-size:clamp(32px,8vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1}.gv small{color:var(--mute);font-size:12px}
+.vchips{margin:10px 0 14px}.vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}.vsum div{display:grid;gap:2px}.vsum b{font-size:24px;font-weight:700}.vsum small{font-size:12px}.vsum i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.vsum .dn{color:var(--red)}.vsum .up{color:var(--grn)}
+.vfig{position:relative;height:220px}.vfig svg{position:absolute;inset:0;width:100%;height:100%}
 .chead{text-align:left}.chead h2{font-size:clamp(22px,5.5vw,30px);font-weight:800}.chead p{margin:2px 0 0;font-size:13px;line-height:1.3}.chead .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px}.chead .mi{font-size:24px;font-weight:700;white-space:nowrap}.chead .mi small{font-size:15px;font-weight:500;color:var(--mute)}.chead .pill{min-width:0;font-size:13px;padding:3px 8px}.tabs button.on{background:var(--card2);color:var(--ink)}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:.5px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}td.num,th.num{text-align:right;white-space:nowrap}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;background:var(--card);padding:14px;border-radius:16px;margin-top:16px;align-items:end}
@@ -199,12 +202,23 @@ migrate10();
 /* v11: copies that cleared sample data before the reset existed: if nothing real has been logged, clear the leftover sample dates */
 function migrate11(){if((S.v||1)>=11)return;S.v=11;if(!S.sample&&!(S.log||[]).length)S.tasks.forEach(t=>{t.last=null;t.lastMi=null});save()}
 migrate11();
-function runMigrations(){migrate();migrate3();tidySample();migrate5();migrate6();migrate7();migrate8();migrate9();migrate10();migrate11()}
+function runMigrations(){migrate();migrate3();tidySample();migrate5();migrate6();migrate7();migrate8();migrate9();migrate10();migrate11();migrate13()}
 function loadSample(){const pin=S.pin;S=seed();S.pin=pin;runMigrations();save()}
 /* v12: one-time, bring the example data back for a copy that cleared it and hasn't logged anything real */
 function migrate12(){if((S.v||1)>=12)return;if(!S.sample&&!(S.log||[]).length&&S.tasks.every(t=>!t.last)){loadSample()}S.v=12;save()}
 migrate12();
-const kbb=c=>{const r=(S.info[c.id]||[]).find(r=>r[0]==='KBB value');return r&&r[1]?r[1]:''};
+/* v13: KBB value history (for the value vs money-in chart) */
+function num(v){const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return isFinite(n)?n:0}
+function migrate13(){if((S.v||1)>=13)return;S.v=13;S.vals=S.vals||{};const t=today(),y=+t.slice(0,4);
+  const H={sedan:[10376,8363,7595],suv:[42609,32588,27652],murano:[3200,3000,2850],g37:[7900,6509,6224]};
+  const OLD={sedan:[[700,52,'Tires (4)','Discount Tire'],[520,420,'60k service','Mercedes dealer'],[380,165,'Wipers + cabin filter','Mercedes dealer']],suv:[[560,240,'Service A','Mercedes dealer'],[330,95,'Oil change','Mercedes dealer']],murano:[[690,410,'Battery','AutoZone'],[480,880,'Struts (front)','Local shop'],[300,79,'Oil change','Local shop']],g37:[[640,310,'Brake pads','Local shop'],[420,720,'Tires (4)','Discount Tire']]};
+  S.cars.forEach(c=>{const now=num(kbb(c));const v=S.vals[c.id]=S.vals[c.id]||[];
+    if(S.sample&&H[c.id]){H[c.id].forEach((x,i)=>v.push([(y-3+i)+'-12-01',x]));(OLD[c.id]||[]).forEach(([d,cost,what,shop])=>S.log.push({id:uid(),car:c.id,date:ago(d),mi:0,cost,what,shop}))}
+    if(now&&!v.some(p=>p[0]===t))v.push([t,now])});save()}
+migrate13();
+function setVal(c,val){const n=num(val);if(!n)return;const t=today(),v=(S.vals=S.vals||{})[c.id]=(S.vals[c.id]||[]).filter(p=>p[0]!==t);v.push([t,n]);v.sort((a,b)=>a[0].localeCompare(b[0]));
+  const ck=(S.info[c.id]||[]).find(r=>r[0]==='KBB checked');if(ck)ck[1]=new Date().toLocaleDateString(undefined,{month:'short',year:'numeric'})+' · private party, good condition'}
+function kbb(c){const r=(S.info[c.id]||[]).find(r=>r[0]==='KBB value');return r&&r[1]?r[1]:''}
 /* drawings: simple side profiles in each car's colour */
 function carArt(c,big){const k=c.id+(big?'b':''),col=c.color||'#8e8e93',dark=/^#(2|1|0)/.test(col);
   const P=c.body==='suv'?{b:'M18 92 L18 68 Q20 57 36 55 L72 51 Q90 25 122 21 L228 21 Q250 23 263 47 L292 54 Q305 58 305 73 L305 92 Z',w:['M86 50 Q100 30 123 27 L170 27 L170 50 Z','M176 27 L225 27 Q243 29 255 50 L176 50 Z'],wh:[[78,92,21],[250,92,21]]}
@@ -245,7 +259,7 @@ function vHome(){const all=S.tasks.map(t=>({t,s:st(t)})).filter(x=>x.s.cls==='ov
   const over=all.filter(x=>x.s.cls==='over').length,f=all;
   const need=S.cars.map(c=>({c,n:S.tasks.filter(t=>t.car===c.id&&!t.last).length})).filter(x=>x.n);
   const up=S.tasks.map(t=>({t,s:st(t)})).filter(x=>x.s.cls==='ok'&&diff(today(),addDays(x.t.last,x.t.every))<=90).sort((a,b)=>a.s.score-b.s.score).slice(0,8);
-  return`<div class="hd"><span class="mute" style="font-size:15px">${over?`${over} overdue · ${all.length-over} coming up`:all.length?`${all.length} coming up in the next 30 days`:need.length?'Set last-done dates to start tracking':'All four cars are on schedule'}</span><span class="sm mute">${money(spent())} spent in ${yr()}${S.sample?' · sample data':''}</span></div>
+  return`<div class="gv"><span>Garage value</span><b>${money(S.cars.reduce((a,c)=>a+num(kbb(c)),0))}</b><small>KBB, all ${S.cars.length} cars</small></div><div class="hd"><span class="mute" style="font-size:15px">${over?`${over} overdue · ${all.length-over} coming up`:all.length?`${all.length} coming up in the next 30 days`:need.length?'Set last-done dates to start tracking':'All four cars are on schedule'}</span><span class="sm mute">${money(spent())} spent in ${yr()}${S.sample?' · sample data':''}</span></div>
   <div class="grid cars">${S.cars.slice().sort((a,b)=>(a.grp==='mine'?0:1)-(b.grp==='mine'?0:1)).map(card).join('')}</div>
   ${need.length?`<div class="sec" style="margin-top:24px"><div class="hd"><h2>Finish setting up</h2><span class="sm mute">When was each service last done?</span></div><div class="due">${need.map(x=>`<a class="r setup" href="#car-${x.c.id}" data-act="setup"><div><b>${esc(x.c.name)}</b><div class="sm mute">${x.n} service${x.n===1?'':'s'} need a last-done date</div></div><span class="pill unset">Set dates</span><span class="chev">›</span></a>`).join('')}</div><p class="sm mute" style="margin:8px 0 0">Not sure? A best guess is fine. Use the date on the windshield sticker or the last receipt.</p></div>`:''}
   <div class="sec" style="margin-top:24px"><div class="hd"><h2>What's due</h2><span class="sm mute">Tap a service to edit it, ✓ to log it</span></div>
@@ -274,8 +288,34 @@ function vCar(c){const tabs=[['over','Overview'],['sched','Schedule'],['hist','H
   <div class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>${b}`}
 
 function costText(y){let o=`Joe's Garage — ${y} car costs\n`;S.cars.forEach(c=>{const L=S.log.filter(l=>l.car===c.id&&l.date.startsWith(y));if(!L.length)return;o+=`\n${c.name} (${c.who}): ${money2(L.reduce((s,l)=>s+(+l.cost||0),0))}\n`;L.forEach(l=>o+=`  – ${l.date} ${l.what}${l.shop?' @ '+l.shop:''}: ${l.cost?money2(+l.cost):'no cost'}\n`)});return o}
+let vcar='all';
+function series(ids){const vs=ids.map(id=>(S.vals||{})[id]||[]).filter(v=>v.length);if(!vs.length)return null;
+  const logs=S.log.filter(l=>ids.includes(l.car)&&+l.cost);const start=[...vs.map(v=>v[0][0]),...logs.map(l=>l.date)].sort()[0];
+  const ds=[...new Set([start,...vs.flatMap(v=>v.map(p=>p[0])),...logs.map(l=>l.date),today()])].filter(d=>d>=start&&d<=today()).sort();
+  const at=(v,d)=>{if(d<=v[0][0])return v[0][1];for(let i=0;i<v.length-1;i++){const a=v[i],b=v[i+1];if(d<b[0]){const f=(toD(d)-toD(a[0]))/((toD(b[0])-toD(a[0]))||1);return a[1]+(b[1]-a[1])*f}}return v[v.length-1][1]};
+  return ds.map(d=>({d,val:vs.reduce((a,v)=>a+at(v,d),0),inv:logs.filter(l=>l.date<=d).reduce((a,l)=>a+(+l.cost),0)}))}
+function drawChart(){const s=document.getElementById('vchart');if(!s)return;const P=series(vcar==='all'?S.cars.map(c=>c.id):[vcar]);if(!P||P.length<2){s.innerHTML='';return}
+  const W=s.clientWidth,H=s.clientHeight,pl=8,pr=8,pt=12,pb=22,t0=toD(P[0].d)*1,t1=toD(P[P.length-1].d)*1||t0+1,mx=Math.max(...P.map(p=>Math.max(p.val,p.inv)))*1.08||1;
+  const X=d=>pl+(toD(d)-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(1-v/mx)*(H-pt-pb);
+  const line=k=>P.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p[k]).toFixed(1)).join(' ');
+  const step=P.map((p,i)=>(i?'H'+X(p.d).toFixed(1)+' V':'M'+X(p.d).toFixed(1)+' ')+Y(p.inv).toFixed(1)).join(' ');
+  const yrs=[];for(let y=+P[0].d.slice(0,4)+1;y<=+P[P.length-1].d.slice(0,4);y++)yrs.push(y);
+  s.innerHTML=`<defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".28"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>
+  ${yrs.map(y=>{const x=X(y+'-01-01');return`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="rgba(84,84,88,.45)" stroke-dasharray="2 4"/><text x="${x+4}" y="${H-6}" fill="#8e8e93" font-size="11">${y}</text>`}).join('')}
+  <path d="${line('val')} L${X(P[P.length-1].d)} ${H-pb} L${X(P[0].d)} ${H-pb} Z" fill="url(#vg)"/><path d="${line('val')}" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="${step}" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="${X(P[P.length-1].d)}" cy="${Y(P[P.length-1].val)}" r="4" fill="#30d158"/><circle cx="${X(P[P.length-1].d)}" cy="${Y(P[P.length-1].inv)}" r="4" fill="#0a84ff"/>`}
+function vValue(){const ids=vcar==='all'?S.cars.map(c=>c.id):[vcar],P=series(ids);
+  const chips=[['all','All cars'],...S.cars.map(c=>[c.id,c.name.replace(/^(Mercedes|Nissan|Infiniti) /,'')])].map(([k,n])=>`<button class="${vcar===k?'on':''}" data-vcar="${k}">${esc(n)}</button>`).join('');
+  if(!P||P.length<2)return`<div class="sec"><h2>Value vs. money in</h2><div class="tabs vchips">${chips}</div><div class="empty">Update the KBB value on a car's Info tab now and then, and this chart will build up over time.</div></div>`;
+  const a=P[0],z=P[P.length-1],dv=z.val-a.val,pct=a.val?dv/a.val*100:0,since=toD(a.d).toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  return`<div class="sec"><h2>Value vs. money in</h2><div class="tabs vchips">${chips}</div>
+  <div class="vsum"><div><span class="mute sm"><i style="background:#30d158"></i>KBB value</span><b>${money(z.val)}</b><small class="${dv<0?'dn':'up'}">${dv<0?'▼':'▲'} ${money(Math.abs(dv))} (${Math.abs(pct).toFixed(0)}%) since ${since}</small></div>
+  <div><span class="mute sm"><i style="background:#0a84ff"></i>Money put in</span><b>${money(z.inv)}</b><small class="mute">logged services since ${since}</small></div></div>
+  <div class="fig vfig"><svg id="vchart" aria-label="Line chart of KBB value and money spent over time"></svg></div>
+  <p class="sm mute" style="margin:8px 0 0">The value line updates when a KBB value is changed on a car's Info tab${S.sample?'. Sample history shown':''}. KBB refreshes its numbers weekly, so checking every few months is plenty.</p></div>`}
 function vCosts(){const y=yr();const R=S.cars.map(c=>{const L=S.log.filter(l=>l.car===c.id&&l.date.startsWith(y));return{c,n:L.length,t:L.reduce((s,l)=>s+(+l.cost||0),0)}});const tot=R.reduce((s,r)=>s+r.t,0)||1;
-  return`<p class="mute" style="margin:0">Spent on the cars in ${y}</p><h2 style="font-size:clamp(34px,7vw,44px);font-weight:700">${money(spent())}</h2><p class="mute">Every cost logged with a service, by car.</p>
+  return`<p class="mute" style="margin:0">Spent on the cars in ${y}</p><h2 style="font-size:clamp(34px,7vw,44px);font-weight:700">${money(spent())}</h2><p class="mute">Every cost logged with a service, by car.</p>${vValue()}
   <div class="sec">${R.map(r=>`<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>${esc(r.c.name)} <span class="mute sm">· ${esc(r.c.who)} · ${r.n} service${r.n===1?'':'s'}</span></b><b>${money2(r.t)}</b></div><div style="height:10px;background:var(--card2);border-radius:6px;margin-top:6px"><div style="height:100%;width:${(r.t/tot*100).toFixed(1)}%;background:var(--blue);border-radius:6px"></div></div></div>`).join('')}</div>
   <div class="row" style="margin-top:16px"><button class="pri" data-act="copycost">Copy summary</button></div><pre style="background:var(--card);padding:14px;border-radius:12px;white-space:pre-wrap;font-size:14px;margin-top:16px">${esc(costText(y))}</pre>`}
 const bkJSON=()=>JSON.stringify({...S,backedUp:today()});
@@ -300,10 +340,12 @@ const curC=()=>CAR((location.hash.slice(1)||startH||'').slice(4));
 let startH=null;try{const v=JSON.parse(localStorage.getItem(K+'.view'));if(v&&typeof v.h==='string'){startH=v.h;if(typeof v.tab==='string')tab=v.tab}}catch(e){}
 function render(){const h=location.hash.slice(1)||startH||'home';let c;try{localStorage.setItem(K+'.view',JSON.stringify({h,tab}))}catch(e){}
   document.querySelectorAll('#nav a').forEach(x=>{const on=x.getAttribute('href')==='#'+(h.startsWith('car-')?'home':h==='prefs'||h==='costs'?h:'home');x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
-  if(h.startsWith('car-')&&(c=CAR(h.slice(4))))app.innerHTML=vCar(c);else if(h==='costs')app.innerHTML=vCosts();else if(h==='prefs')app.innerHTML=vPrefs();else app.innerHTML=vHome();app.querySelectorAll('textarea.grow').forEach(fit)}
+  if(h.startsWith('car-')&&(c=CAR(h.slice(4))))app.innerHTML=vCar(c);else if(h==='costs')app.innerHTML=vCosts();else if(h==='prefs')app.innerHTML=vPrefs();else app.innerHTML=vHome();app.querySelectorAll('textarea.grow').forEach(fit);drawChart();const vs=document.getElementById('vchart');if(vs&&window.ResizeObserver){vro=vro||new ResizeObserver(()=>drawChart());vro.observe(vs)}}
+let vro=null;
 function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 const copy=(t,m)=>{navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Copy blocked, select and copy by hand'))};
 app.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;openDone=null;openEdit=null;render();return}
+  const vc=e.target.closest('[data-vcar]');if(vc){vcar=vc.dataset.vcar;render();return}
   const g=e.target.closest('[data-grp]');if(g){grpF=g.dataset.grp;render();return}
   const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act;
   if(a==='edit'){openEdit=openEdit===id?null:id;openDone=null;render();const i=app.querySelector('form[data-f=edit] input[name=mo]');if(i)i.focus();return}
@@ -329,7 +371,7 @@ let nT;app.addEventListener('input',e=>{const el=e.target;if(el.classList.contai
 app.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.photo&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(800,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);
     (S.photos=S.photos||{})[el.dataset.photo]=cv.toDataURL('image/jpeg',.8);save();render();toast('Photo added')};im.onerror=()=>toast('That photo couldn’t be read');im.src=fr.result};fr.readAsDataURL(el.files[0]);return}
-  if(el.dataset.info!=null){const c=curC(),row=S.info[c.id][el.dataset.info];row[1]=el.value;let ch=0;if(row[0]===REG)ch=syncEmissions(c);save();toast(ch>0?'Emissions test added to the schedule':ch<0?'Emissions test removed, not needed here':'Saved');if(row[0]===REG)render()}
+  if(el.dataset.info!=null){const c=curC(),row=S.info[c.id][el.dataset.info];row[1]=el.value;let ch=0;if(row[0]===REG)ch=syncEmissions(c);if(row[0]==='KBB value')setVal(c,row[1]);save();toast(ch>0?'Emissions test added to the schedule':ch<0?'Emissions test removed, not needed here':'Saved');if(row[0]===REG)render()}
   if(el.dataset.car!=null){S.cars[el.dataset.car][el.dataset.k]=el.value;save();toast('Saved')}});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),k=f.dataset.f;let c=curC();
   if(k==='done'){const t=S.tasks.find(x=>x.id===f.dataset.id);c=CAR(t.car);const mi=+d.mi||c.mi;if(mi>c.mi)c.mi=mi;t.last=d.date||today();if(t.everyMi)t.lastMi=mi;
