@@ -1,6 +1,6 @@
-// Thursday ride-out: offline support.
+// Ride Out: offline support.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'ro-v1';
+const VERSION = 'ro-v2';
 const FILES = [
   './',
   'index.html',

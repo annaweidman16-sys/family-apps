@@ -1,7 +1,7 @@
 {
-  "name": "Thursday ride-out",
-  "short_name": "Ride-out",
-  "description": "Broad St Bullies Thursday ride-out: Kroger, Carytown to Mocha Mart.",
+  "name": "Ride Out",
+  "short_name": "Ride Out",
+  "description": "Broad St Bullies Thursday ride out: Kroger, Carytown to Mocha Mart.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

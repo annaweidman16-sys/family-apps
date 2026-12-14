@@ -12,7 +12,7 @@ apps/
   garage/          Joe's Garage: car maintenance tracker
   morning-light/   Heather's morning ritual and journal
   bubble-report/   Elise's bubble forecast and recipe lab
-  ride-out/        Zach's Thursday ride-out: side-scrolling bike game
+  ride-out/        Zach's Ride Out: side-scrolling bike game
   (caed's app)     to come, concept only, not confirmed
 shared/            code more than one app uses (storage, backup/restore, PIN screen)
 .github/workflows/ deploy to GitHub Pages
@@ -45,7 +45,7 @@ Each app is served at `/<folder>/`, for example `https://<domain>/block-quest/`.
 - **Joe's Garage:** four cars, a "what's due" dashboard with schedules by date and mileage, one-tap service logging, costs per year, backup/restore in Setup, and a PIN screen (off).
 - **Morning Light:** a calm morning flow with a quote of the day (231 quotes, no repeats for about 7.5 months), breathing, a mood check-in, a prompt, and look-back by week and month. No streaks or guilt.
 - **Bubble Report:** a surf-report-style bubble forecast (Open-Meteo, no key), scored for giant and small wands, with her spots and a "Bubble Lab" recipe book plus a session log. Gothic girly styling.
-- **Thursday ride-out (Zach):** a side-scrolling bike game of his crew's weekly group ride, with tricks, recruiting riders, a weekly challenge and a scorecard made to screenshot. Portrait only. Saves best score, longest wheelie and biggest crew on the phone (`bsb-rideout-v1`). May be shared with his riding community, so keep it a static page with no accounts or data collection. A Tech Deck trick tracker is a parked second idea.
+- **Ride Out (Zach):** a side-scrolling bike game of his crew's weekly group ride, with tricks, recruiting riders, a weekly challenge and a scorecard made to screenshot. Portrait only. Saves best score, longest wheelie and biggest crew on the phone (`bsb-rideout-v1`). May be shared with his riding community, so keep it a static page with no accounts or data collection. A Tech Deck trick tracker is a parked second idea.
 - **Caed's app (concept, not confirmed):** a GTA-inspired mission game, working title "Grand Theft Easel". Anna plays the fixer who sends him missions, and finishing them earns studio cash he spends on painting time and other rewards. It has a map, wanted stars, ranks, a reward shop and a hidden "fixer mode" for Anna to write new missions. Like the others, there's no backend and data stays on his phone. Don't create its folder or code until Anna confirms it.
 
 ## Deploy
