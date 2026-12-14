@@ -56,11 +56,11 @@ a{color:var(--blue)}
 
 <style>
 header .wrap{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:6px}
-header .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 16px;flex-wrap:wrap}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px 16px}.hv{text-align:right;flex:none}.hv span{display:block;color:var(--mute);font-size:12px;line-height:1.2}.hv b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
 header .brand{color:var(--ink);text-decoration:none;font-size:clamp(30px,6vw,34px);font-weight:800;letter-spacing:-.03em}
 header .date{color:var(--mute);font-size:clamp(22px,4.5vw,28px);font-weight:700;letter-spacing:-.02em;margin-top:-2px}
 </style>
-<header><div class="wrap"><div class="top"><div><a class="brand" href="#home">Joe's Garage</a></div></div></div></header>
+<header><div class="wrap"><div class="top"><div><a class="brand" href="#home">Joe's Garage</a></div><div class="hv" id="hv"></div></div></div></header>
 
 <style>
 main.wrap{padding-top:12px;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
@@ -283,7 +283,7 @@ function vHome(){const all=S.tasks.map(t=>({t,s:st(t)})).filter(x=>x.s.cls==='ov
   const over=all.filter(x=>x.s.cls==='over').length,f=all;
   const need=S.cars.map(c=>({c,n:S.tasks.filter(t=>t.car===c.id&&!t.last).length})).filter(x=>x.n);
   const up=S.tasks.map(t=>({t,s:st(t)})).filter(x=>x.s.cls==='ok'&&diff(today(),addDays(x.t.last,x.t.every))<=90).sort((a,b)=>a.s.score-b.s.score).slice(0,8);
-  return`<div class="gv"><span>Garage value</span><b>${money(S.cars.reduce((a,c)=>a+num(kbb(c)),0))}</b><small>KBB, all ${S.cars.length} cars</small></div><div class="hd"><span class="mute" style="font-size:15px">${over?`${over} overdue · ${all.length-over} coming up`:all.length?`${all.length} coming up in the next 30 days`:need.length?'Set last-done dates to start tracking':'All four cars are on schedule'}</span><span class="sm mute">${money(spent())} spent in ${yr()}${S.sample?' · sample data':''}</span></div>
+  return`<div class="hd"><span class="mute" style="font-size:15px">${over?`${over} overdue · ${all.length-over} coming up`:all.length?`${all.length} coming up in the next 30 days`:need.length?'Set last-done dates to start tracking':'All four cars are on schedule'}</span><span class="sm mute">${money(spent())} spent in ${yr()}${S.sample?' · sample data':''}</span></div>
   ${kbNag()}<div class="grid cars">${S.cars.slice().sort((a,b)=>(a.grp==='mine'?0:1)-(b.grp==='mine'?0:1)).map(card).join('')}</div>
   ${need.length?`<div class="sec" style="margin-top:24px"><div class="hd"><h2>Finish setting up</h2><span class="sm mute">When was each service last done?</span></div><div class="due">${need.map(x=>`<a class="r setup" href="#car-${x.c.id}" data-act="setup"><div><b>${esc(x.c.name)}</b><div class="sm mute">${x.n} service${x.n===1?'':'s'} need a last-done date</div></div><span class="pill unset">Set dates</span><span class="chev">›</span></a>`).join('')}</div><p class="sm mute" style="margin:8px 0 0">Not sure? A best guess is fine. Use the date on the windshield sticker or the last receipt.</p></div>`:''}
   <div class="sec" style="margin-top:24px"><div class="hd"><h2>What's due</h2><span class="sm mute">Tap a service to edit it, ✓ to log it</span></div>
@@ -391,7 +391,7 @@ const app=document.getElementById('app');
 const curC=()=>CAR((location.hash.slice(1)||startH||'').slice(4));
 /* reopen on the last screen and tab used */
 let startH=null;try{const v=JSON.parse(localStorage.getItem(K+'.view'));if(v&&typeof v.h==='string'){startH=v.h;if(typeof v.tab==='string')tab=v.tab}}catch(e){}
-function render(){const h=location.hash.slice(1)||startH||'home';let c;try{localStorage.setItem(K+'.view',JSON.stringify({h,tab}))}catch(e){}
+function render(){const h=location.hash.slice(1)||startH||'home';let c;{const hv=document.getElementById('hv');if(hv){const home=!(h.startsWith('car-')||h==='costs'||h==='prefs'||h==='values');hv.innerHTML=home?`<span>Garage value</span><b>${money(S.cars.reduce((a,x)=>a+num(kbb(x)),0))}</b>`:''}}try{localStorage.setItem(K+'.view',JSON.stringify({h,tab}))}catch(e){}
   document.querySelectorAll('#nav a').forEach(x=>{const on=x.getAttribute('href')==='#'+(h.startsWith('car-')?'home':h==='prefs'||h==='costs'?h:'home');x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
   if(h.startsWith('car-')&&(c=CAR(h.slice(4))))app.innerHTML=vCar(c);else if(h==='costs')app.innerHTML=vCosts();else if(h==='values')app.innerHTML=vValues();else if(h==='prefs')app.innerHTML=vPrefs();else app.innerHTML=vHome();app.querySelectorAll('textarea.grow').forEach(fit);drawChart();const vs=document.getElementById('vchart');if(vs&&window.ResizeObserver){vro=vro||new ResizeObserver(()=>drawChart());vro.observe(vs)}}
 let vro=null;
