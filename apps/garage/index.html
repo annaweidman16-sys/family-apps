@@ -97,7 +97,7 @@ main.wrap{padding-top:12px;padding-bottom:calc(160px + env(safe-area-inset-botto
 .pill.unset{background:var(--card2);color:#d1d1d6}a.r.setup{color:inherit;text-decoration:none}.chev{color:var(--mute);font-size:22px;line-height:1}
 .gv{margin:2px 0 6px}.gv span{display:block;color:var(--mute);font-size:14px}.gv b{display:block;font-size:clamp(32px,8vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1}.gv small{color:var(--mute);font-size:12px}
 .vchips{margin:10px 0 14px}.vsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}.vsum div{display:grid;gap:2px}.vsum b{font-size:24px;font-weight:700}.vsum small{font-size:12px}.vsum i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.vsum .dn{color:var(--red)}.vsum .up{color:var(--grn)}
-.vfig{position:relative;height:220px}.proj{margin:0 0 8px;font-size:14px}.proj i{display:inline-block;width:14px;height:0;border-top:2px dashed #30d158;margin-right:6px;vertical-align:middle}.vfig svg{position:absolute;inset:0;width:100%;height:100%}
+.vfig{position:relative;height:220px;touch-action:pan-y;user-select:none;-webkit-user-select:none}.vfig svg{cursor:crosshair}.proj{margin:0 0 8px;font-size:14px}.proj i{display:inline-block;width:14px;height:0;border-top:2px dashed #30d158;margin-right:6px;vertical-align:middle}.vfig svg{position:absolute;inset:0;width:100%;height:100%}
 .kbn{margin:0 0 14px}.kbn .btn{text-decoration:none}.kblink{display:inline-block;margin-top:6px;color:var(--blue);font-weight:600;text-decoration:none;font-size:15px}
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;padding:12px 0;border-bottom:.5px solid var(--line)}.vrow input{text-align:right}
 .chead{text-align:left}.chead h2{font-size:clamp(22px,5.5vw,30px);font-weight:800}.chead p{margin:2px 0 0;font-size:13px;line-height:1.3}.chead .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px}.chead .mi{font-size:24px;font-weight:700;white-space:nowrap}.chead .mi small{font-size:15px;font-weight:500;color:var(--mute)}.chead .pill{min-width:0;font-size:13px;padding:3px 8px}.tabs button.on{background:var(--card2);color:var(--ink)}
@@ -322,26 +322,42 @@ function series(ids){const vs=ids.map(id=>(S.vals||{})[id]||[]).filter(v=>v.leng
 function rateOf(id){const v=((S.vals||{})[id]||[]);if(v.length<2)return 0;const a=v[0],z=v[v.length-1],yrs=(toD(z[0])-toD(a[0]))/(365.25*864e5);if(yrs<0.9||!a[1])return 0;return Math.max(-0.25,Math.min(0,Math.pow(z[1]/a[1],1/yrs)-1))}
 function proj(ids){const t=today(),out=[];for(let k=1;k<=2;k++){const d=addDays(t,Math.round(365.25*k));out.push({d,val:ids.reduce((a,id)=>{const v=(S.vals||{})[id]||[];if(!v.length)return a;return a+v[v.length-1][1]*Math.pow(1+rateOf(id),k)},0)})}return out}
 function drawChart(){const s=document.getElementById('vchart');if(!s)return;const ids=vcar==='all'?S.cars.map(c=>c.id):[vcar],P=series(ids);if(!P||P.length<2){s.innerHTML='';return}const F=[{d:P[P.length-1].d,val:P[P.length-1].val},...proj(ids)];
-  const W=s.clientWidth,H=s.clientHeight,pl=8,pr=8,pt=12,pb=22,t0=toD(P[0].d)*1,t1=toD(F[F.length-1].d)*1||t0+1,mx=Math.max(...P.map(p=>Math.max(p.val,p.inv)),...F.map(p=>p.val))*1.08||1;
+  const W=s.clientWidth,H=s.clientHeight,pl=4,pr=46,pt=12,pb=22,t0=toD(P[0].d)*1,t1=toD(F[F.length-1].d)*1||t0+1,raw=Math.max(...P.map(p=>Math.max(p.val,p.inv)),...F.map(p=>p.val))||1,mag=Math.pow(10,Math.floor(Math.log10(raw/3))),stp=[1,2,2.5,5,10].map(m=>m*mag).find(v=>raw/v<=4),mx=Math.ceil(raw*1.04/stp)*stp;
+  const ticks=[];for(let v=0;v<=mx+1e-6;v+=stp)ticks.push(v);const fmt=v=>v>=1000?'$'+(v/1000).toFixed(v%1000?1:0).replace(/\.0$/,'')+'k':'$'+v;
   const X=d=>pl+(toD(d)-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(1-v/mx)*(H-pt-pb);
   const line=k=>P.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p[k]).toFixed(1)).join(' ');
   const step=P.map((p,i)=>(i?'H'+X(p.d).toFixed(1)+' V':'M'+X(p.d).toFixed(1)+' ')+Y(p.inv).toFixed(1)).join(' ');
   const yrs=[];for(let y=+P[0].d.slice(0,4)+1;y<=+F[F.length-1].d.slice(0,4);y++)yrs.push(y);const fx=X(P[P.length-1].d),fz=F[F.length-1];
-  s.innerHTML=`<defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".28"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>
+  CH={P,F,X,Y,W,H,pt,pb,pl,pr,t0,t1};
+  s.innerHTML=`${ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(84,84,88,${v?'.35':'.6'})"/><text x="${W-pr+6}" y="${Y(v)+4}" fill="#8e8e93" font-size="11">${fmt(v)}</text>`).join('')}<defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30d158" stop-opacity=".28"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/></linearGradient></defs>
   ${yrs.map(y=>{const x=X(y+'-01-01');return`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="rgba(84,84,88,.45)" stroke-dasharray="2 4"/><text x="${x+4}" y="${H-6}" fill="#8e8e93" font-size="11">${y}</text>`}).join('')}
   <path d="${line('val')} L${X(P[P.length-1].d)} ${H-pb} L${X(P[0].d)} ${H-pb} Z" fill="url(#vg)"/><path d="${line('val')}" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linejoin="round"/>
   <rect x="${fx}" y="${pt}" width="${W-pr-fx}" height="${H-pt-pb}" fill="rgba(255,255,255,.035)"/><text x="${fx+6}" y="${pt+12}" fill="#8e8e93" font-size="11">Projected</text>
   <path d="${F.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.val).toFixed(1)).join(' ')}" fill="none" stroke="#30d158" stroke-width="2" stroke-dasharray="5 5" opacity=".85"/>
   <circle cx="${X(fz.d)}" cy="${Y(fz.val)}" r="3.5" fill="none" stroke="#30d158" stroke-width="1.8"/>
   <path d="${step}" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linejoin="round"/>
-  <circle cx="${X(P[P.length-1].d)}" cy="${Y(P[P.length-1].val)}" r="4" fill="#30d158"/><circle cx="${X(P[P.length-1].d)}" cy="${Y(P[P.length-1].inv)}" r="4" fill="#0a84ff"/>`}
+  <circle cx="${X(P[P.length-1].d)}" cy="${Y(P[P.length-1].val)}" r="4" fill="#30d158"/><circle cx="${X(P[P.length-1].d)}" cy="${Y(P[P.length-1].inv)}" r="4" fill="#0a84ff"/><g id="scrub"></g>`}
+/* tap and drag on the chart to read values, like the Stocks app */
+let CH=null,scrubbing=false;
+function chartAt(ms){const {P,F}=CH,dd=new Date(ms),d=ds(dd);
+  if(d<=P[P.length-1].d){let i=P.findIndex(p=>p.d>=d);if(i<=0)return{d:P[0].d,val:P[0].val,inv:P[0].inv,pr:false};const a=P[i-1],b=P[i],f=(ms-toD(a.d))/((toD(b.d)-toD(a.d))||1);return{d,val:a.val+(b.val-a.val)*f,inv:a.inv,pr:false}}
+  let i=F.findIndex(p=>p.d>=d);if(i<0)i=F.length-1;const a=F[Math.max(0,i-1)],b=F[i],f=(ms-toD(a.d))/((toD(b.d)-toD(a.d))||1);return{d,val:a.val+(b.val-a.val)*Math.min(1,f),inv:P[P.length-1].inv,pr:true}}
+function scrubTo(e){const s=document.getElementById('vchart'),g=document.getElementById('scrub');if(!s||!g||!CH)return;const r=s.getBoundingClientRect(),{X,Y,W,H,pt,pb,pl,pr,t0,t1}=CH;
+  const x=Math.max(pl,Math.min(W-pr,e.clientX-r.left)),ms=t0+(x-pl)/(W-pl-pr)*(t1-t0),v=chartAt(ms),lab=toD(v.d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),lx=Math.max(pl+44,Math.min(W-pr-44,x));
+  g.innerHTML=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="#fff" stroke-width="1" opacity=".7"/><circle cx="${x}" cy="${Y(v.val)}" r="5" fill="#30d158" stroke="#000" stroke-width="2"/><circle cx="${x}" cy="${Y(v.inv)}" r="5" fill="#0a84ff" stroke="#000" stroke-width="2"/><rect x="${lx-44}" y="${pt-11}" width="88" height="18" rx="9" fill="#2c2c2e"/><text x="${lx}" y="${pt+2}" fill="#fff" font-size="11" text-anchor="middle">${esc(lab)}</text>`;
+  const sv=document.getElementById('vsv'),si=document.getElementById('vsi'),sc=document.getElementById('vsc'),sl=document.getElementById('vsl');
+  if(sv)sv.textContent=money(v.val);if(si)si.textContent=money(v.inv);if(sc){sc.textContent=v.pr?'Projected':lab;sc.className='mute'}if(sl)sl.textContent=v.pr?'no new costs projected':'spent up to '+lab}
+function scrubEnd(){if(!scrubbing)return;scrubbing=false;render()}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#vchart'))return;scrubbing=true;try{e.target.closest('#vchart').setPointerCapture(e.pointerId)}catch(_){}scrubTo(e)});
+document.addEventListener('pointermove',e=>{if(scrubbing)scrubTo(e)});
+document.addEventListener('pointerup',scrubEnd);document.addEventListener('pointercancel',scrubEnd);
 function vValue(){const ids=vcar==='all'?S.cars.map(c=>c.id):[vcar],P=series(ids);
   const chips=[['all','All cars'],...S.cars.map(c=>[c.id,c.name.replace(/^(Mercedes|Nissan|Infiniti) /,'')])].map(([k,n])=>`<button class="${vcar===k?'on':''}" data-vcar="${k}">${esc(n)}</button>`).join('');
   if(!P||P.length<2)return`<div class="sec"><h2>Value vs. money in</h2><div class="tabs vchips">${chips}</div><div class="empty">Update the KBB value on a car's Info tab now and then, and this chart will build up over time.</div></div>`;
   const a=P[0],z=P[P.length-1],dv=z.val-a.val,pct=a.val?dv/a.val*100:0,since=toD(a.d).toLocaleDateString(undefined,{month:'short',year:'numeric'});
   return`<div class="sec"><h2>Value vs. money in</h2><div class="tabs vchips">${chips}</div>
-  <div class="vsum"><div><span class="mute sm"><i style="background:#30d158"></i>KBB value</span><b>${money(z.val)}</b><small class="${dv<0?'dn':'up'}">${dv<0?'▼':'▲'} ${money(Math.abs(dv))} (${Math.abs(pct).toFixed(0)}%) since ${since}</small></div>
-  <div><span class="mute sm"><i style="background:#0a84ff"></i>Money put in</span><b>${money(z.inv)}</b><small class="mute">logged services since ${since}</small></div></div>
+  <div class="vsum"><div><span class="mute sm"><i style="background:#30d158"></i>KBB value</span><b id="vsv">${money(z.val)}</b><small id="vsc" class="${dv<0?'dn':'up'}">${dv<0?'▼':'▲'} ${money(Math.abs(dv))} (${Math.abs(pct).toFixed(0)}%) since ${since}</small></div>
+  <div><span class="mute sm"><i style="background:#0a84ff"></i>Money put in</span><b id="vsi">${money(z.inv)}</b><small id="vsl" class="mute">logged services since ${since}</small></div></div>
   ${(()=>{const pr=proj(ids),z2=pr[1],r=ids.length===1?rateOf(ids[0]):(z2.val&&z.val?Math.pow(z2.val/z.val,1/2)-1:0);return`<p class="proj"><i></i>Projected ${toD(z2.d).toLocaleDateString(undefined,{month:'short',year:'numeric'})}: <b>${money(z2.val)}</b> <span class="mute">(${r<0?'about '+Math.abs(r*100).toFixed(0)+'% a year':'holding steady'})</span></p>`})()}
   <div class="fig vfig"><svg id="vchart" aria-label="Line chart of KBB value and money spent over time"></svg></div>
   <p class="sm mute" style="margin:8px 0 0">The value line updates when a KBB value is changed on a car's Info tab${S.sample?'. Sample history shown':''}. The dashed line is a projection from each car's average yearly change, not a KBB number.</p></div>`}
