@@ -1,10 +1,11 @@
 // Joe's Garage: offline support.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'garage-v7';
+const VERSION = 'garage-v8';
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'kbb.json',
   'fonts/inter-400.woff2',
   'fonts/inter-500.woff2',
   'fonts/inter-600.woff2',
@@ -47,6 +48,16 @@ self.addEventListener('fetch', e => {
           return res;
         })
         .catch(() => caches.match('index.html'))
+    );
+    return;
+  }
+
+  // Car values file: newest from the network, saved copy offline.
+  if (new URL(req.url).pathname.endsWith('/kbb.json')) {
+    e.respondWith(
+      fetch(req.url, { cache: 'no-cache' })
+        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
+        .catch(() => caches.match(req))
     );
     return;
   }

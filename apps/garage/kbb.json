@@ -1,0 +1,30 @@
+{
+  "updated": "2026-12-13",
+  "note": "Approximate Kelley Blue Book private-party values for each model at typical mileage, from KBB's public model pages. Not specific to one car. Yearly points are KBB's resale history; some early points are estimates.",
+  "cars": {
+    "sedan": {
+      "model": "2012 Mercedes-Benz E-Class E 350 4MATIC Sedan",
+      "url": "https://www.kbb.com/mercedes-benz/e-class/2012/e350-4matic-sedan-4d/",
+      "now": 8300,
+      "history": [["2022-12-01", 10422], ["2023-12-01", 10376], ["2024-12-01", 8363], ["2025-12-01", 7595], ["2026-12-13", 8300]]
+    },
+    "suv": {
+      "model": "2020 Mercedes-Benz GLC 350e 4MATIC",
+      "url": "https://www.kbb.com/mercedes-benz/glc/2020/glc-350e-4matic-sport-utility-4d",
+      "now": 21100,
+      "history": [["2022-12-01", 44500], ["2023-12-01", 42609], ["2024-12-01", 32588], ["2025-12-01", 27652], ["2026-12-13", 21100]]
+    },
+    "murano": {
+      "model": "2005 Nissan Murano SE",
+      "url": "https://www.kbb.com/nissan/murano/2005/se-sport-utility-4d",
+      "now": 2675,
+      "history": [["2022-12-01", 3348], ["2023-12-01", 2813], ["2024-12-01", 2731], ["2025-12-01", 2630], ["2026-12-13", 2675]]
+    },
+    "g37": {
+      "model": "2010 INFINITI G37x Sedan",
+      "url": "https://www.kbb.com/infiniti/g/2010/g37x-sedan-4d/",
+      "now": 7400,
+      "history": [["2022-12-01", 8200], ["2023-12-01", 8134], ["2024-12-01", 6509], ["2025-12-01", 6224], ["2026-12-13", 7400]]
+    }
+  }
+}
