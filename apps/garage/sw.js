@@ -1,6 +1,6 @@
 // Joe's Garage: offline support.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'garage-v5';
+const VERSION = 'garage-v6';
 const FILES = [
   './',
   'index.html',
