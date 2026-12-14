@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joe&#39;s Garage</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Garage">
+<style>
+/* Inter is bundled so the app looks right offline (SIL Open Font License, see fonts/) */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-700.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE: calm, quiet, numbers first — like a finance app on a phone
+   IDEA: Apple Stocks watchlist: each car is a ticker row with a coloured status pill
+   PICTURE: the car grid and due list themselves, black ground, hairline rules
+   COLOUR and TYPE: true black, #1c1c1e cards, system green/orange/red pills, iOS blue for actions; SF / Inter
+   LAYOUT: large title + date, 2x2 car tiles, then a hairline list of what's due */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#8e8e93;--line:rgba(84,84,88,.55);--card:#1c1c1e;--card2:#2c2c2e;--red:#ff453a;--amb:#ff9f0a;--grn:#30d158;--blue:#0a84ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.02em}h2{font-size:22px;font-weight:700}h3{font-size:17px;font-weight:600}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--card2);cursor:pointer;font-weight:600}
+button.pri{background:var(--blue);color:#fff}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:var(--card2);width:100%}
+input::placeholder,textarea::placeholder{color:#636366}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:24px}
+input::-webkit-date-and-time-value{text-align:left;margin:0}input::-webkit-datetime-edit{padding:0}
+.form>*{min-width:0}.form label{min-width:0;overflow:hidden}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}.mute{color:var(--mute)}.sm{font-size:13px}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#lock{position:fixed;inset:0;z-index:9;background:#000;color:#fff;display:grid;place-items:center;padding:24px}
+#lock .box{width:min(340px,100%);text-align:center}#lock h1{font-size:36px;font-weight:800;margin-bottom:6px}
+#lock .dots{display:flex;gap:14px;justify-content:center;margin:24px 0}#lock .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}#lock .dots i.on{background:#fff}
+#lock .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#lock .pad button{height:72px;font-size:28px;font-weight:400;background:#333;color:#fff;border-radius:50%;width:72px;justify-self:center}
+#lock .err{color:#ff8a8f;min-height:24px}
+</style>
+<div id="lock" hidden><div class="box"><h1>Joe's Garage</h1><p id="lmsg" style="opacity:.8">Enter your PIN</p><div class="dots" id="ldots"></div><p class="err" id="lerr"></p><div class="pad" id="lpad"></div></div></div>
+
+<style>
+header .wrap{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:6px}
+header .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 16px;flex-wrap:wrap}
+header .brand{color:var(--ink);text-decoration:none;font-size:clamp(30px,6vw,34px);font-weight:800;letter-spacing:-.03em}
+header .date{color:var(--mute);font-size:clamp(22px,4.5vw,28px);font-weight:700;letter-spacing:-.02em;margin-top:-2px}
+</style>
+<header><div class="wrap"><div class="top"><div><a class="brand" href="#home">Joe's Garage</a></div></div></div></header>
+
+<style>
+main.wrap{padding-top:12px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:rgba(18,18,20,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:6px max(env(safe-area-inset-left),8px) calc(6px + env(safe-area-inset-bottom))}
+#nav a{flex:1;max-width:160px;display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:50px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:0}
+#nav a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav a.on{color:var(--blue)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:10px}.hd h2{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.cars{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;padding:14px;transition:background .15s}.card:hover{background:#242426}
+.card .t{display:flex;justify-content:space-between;gap:8px;align-items:center}.card h3{font-size:17px;font-weight:700}.card .t{align-items:flex-start}
+.card .who{color:var(--mute);font-size:14px;margin-top:2px}.card .n{margin-top:12px;font-size:14px;color:#d1d1d6}.card .n span{color:var(--mute)}
+.pill{display:inline-block;min-width:76px;text-align:right;padding:5px 9px;border-radius:7px;font-weight:600;font-size:15px;color:#fff;white-space:nowrap;background:var(--grn)}.pill.over{background:var(--red)}.pill.soon{background:var(--amb)}.pill.ok{background:var(--grn)}
+.pic{height:84px;margin:-4px -4px 8px;display:grid;place-items:center;overflow:hidden;border-radius:12px}.pic .art{width:100%;max-width:240px;height:100%;object-fit:contain}.pic .photo{max-width:none;object-fit:cover;border-radius:12px}
+.hero{display:grid;place-items:center;margin:0 0 14px}.hero .art{width:100%;max-width:460px;height:auto}.hero .photo{max-height:260px;object-fit:cover;border-radius:16px}.pic .shot{max-width:100%;object-fit:contain}.hero .shot{max-height:220px;object-fit:contain}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:600;cursor:pointer;color:var(--blue)}
+.card{position:relative}.card .pill{position:absolute;top:10px;right:10px;flex:none;min-width:0;font-size:13px;padding:3px 8px}
+.sec{margin-top:28px}.sec>h2{margin-bottom:8px}
+.due .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:.5px solid var(--line)}.due .r:first-child{border-top:.5px solid var(--line)}
+.due .r b{font-weight:600;font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.due .r .car{color:var(--mute);font-weight:500}
+.due .lf{grid-column:1/-1;margin:0}
+.due .rn{display:block;width:100%;min-height:0;padding:0;background:none;border-radius:0;text-align:left;font-weight:inherit;color:inherit;cursor:pointer}
+.chk{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;background:var(--card2);display:grid;place-items:center}.chk svg{width:18px;height:18px;fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin-bottom:20px}
+.sum div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 0;border-bottom:.5px solid var(--line)}.sum b{font-size:17px;font-weight:600;white-space:nowrap}.sum span{font-size:15px!important}
+.tabs{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:16px 0 20px;overflow-x:auto}.tabs button{flex:1 0 auto;min-height:34px;border-radius:8px;background:none;color:var(--mute);font-size:13px;padding:0 8px;white-space:nowrap}
+.sw{position:relative;overflow:hidden}.sw .swc{position:relative;background:var(--bg);touch-action:pan-y;transition:transform .2s ease}.sw.drag .swc{transition:none}
+.swd{position:absolute;top:0;right:0;bottom:0;width:88px;min-height:0;border-radius:0;background:var(--red);color:#fff;font-weight:600}.sw:first-child .r{border-top:.5px solid var(--line)}
+.info{border-top:.5px solid var(--line)}.irow{display:grid;gap:2px;padding:10px 0;border-bottom:.5px solid var(--line)}.irow span{font-size:13px;color:var(--mute)}
+.irow textarea{background:none;padding:2px 0;min-height:0;border-radius:0;resize:none;overflow:hidden;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.irow textarea:focus{outline:none;background:var(--card);border-radius:8px;padding:6px 8px}
+.ctop{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:14px;align-items:center}.ctop .hero{margin:0}.ctop .hero .shot,.ctop .hero .art{max-height:130px;width:100%}.ctop .hero .photo{max-height:130px;width:100%;object-fit:cover;border-radius:12px}
+.kbb{font-size:13px;color:var(--grn);font-weight:600;margin-top:2px}.chead .kbb{margin:4px 0 0}
+.irow .hint{font-style:normal;font-size:12px;color:var(--mute);line-height:1.35;margin-top:2px}
+.pill.unset{background:var(--card2);color:#d1d1d6}a.r.setup{color:inherit;text-decoration:none}.chev{color:var(--mute);font-size:22px;line-height:1}
+.chead{text-align:left}.chead h2{font-size:clamp(22px,5.5vw,30px);font-weight:800}.chead p{margin:2px 0 0;font-size:13px;line-height:1.3}.chead .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px}.chead .mi{font-size:24px;font-weight:700;white-space:nowrap}.chead .mi small{font-size:15px;font-weight:500;color:var(--mute)}.chead .pill{min-width:0;font-size:13px;padding:3px 8px}.tabs button.on{background:var(--card2);color:var(--ink)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:.5px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}td.num,th.num{text-align:right;white-space:nowrap}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;background:var(--card);padding:14px;border-radius:16px;margin-top:16px;align-items:end}
+.form input,.form select,.form textarea{background:var(--card2)}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{background:var(--card);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:14px;color:#d1d1d6}
+.empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border-radius:16px}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(44,44,46,.95);backdrop-filter:blur(10px);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px}
+.link{background:none;color:var(--red);min-height:32px;padding:0 6px;font-size:13px;font-weight:500}
+.back{font-weight:500;text-decoration:none;font-size:17px}
+@media(max-width:600px){.sum{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.pill{min-width:64px;font-size:14px}}
+</style>
+<nav id="nav" aria-label="Pages"><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5v-4l2-5.2A2 2 0 0 1 7.4 6h9.2a2 2 0 0 1 1.9 1.3l2 5.2v4"/><path d="M3.5 12.5h17"/><path d="M3.5 16.5h17"/><circle cx="7.5" cy="16.8" r="1.8"/><circle cx="16.5" cy="16.8" r="1.8"/></svg>Cars</a><a href="#costs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg>Costs</a><a href="#prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setup</a></nav>
+<main class="wrap" id="app"><p class="mute">Loading…</p></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const K='joesGarage.v1';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const toD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((toD(b)-toD(a))/864e5);
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ds(d)};
+const money=n=>'$'+Math.round(n).toLocaleString();
+const money2=n=>'$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const nice=s=>toD(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const GRP={mine:'Joe & Heather',family:'Family'};
+
+function seed(){
+  const C=[
+    {id:'sedan',name:'Mercedes E350',sub:'2012 E350 Sport 4MATIC · White',grp:'mine',who:'Joe',mi:41200,body:'sedan',color:'#ececef'},
+    {id:'suv',name:'Mercedes GLC 350',sub:'2020 GLC 350 4MATIC · White',grp:'mine',who:'Heather',mi:28700,body:'suv',color:'#ececef'},
+    {id:'murano',name:'Nissan Murano',sub:'2005 Murano 3.5L · Blue',grp:'mine',who:'Joe',mi:96500,body:'suv',color:'#2f5fa8'},
+    {id:'g37',name:'Infiniti G37x',sub:'2010 G37x · Black',grp:'family',who:'Caed',mi:132000,body:'sedan',color:'#2a2a2e'}];
+  const T=[];const t=(car,name,every,lastAgo,everyMi,miAgo)=>T.push({id:uid(),car,name,every,last:ago(lastAgo),everyMi:everyMi||null,lastMi:everyMi?C.find(c=>c.id===car).mi-miAgo:null});
+  const std=(c,o)=>{t(c,'Oil change',182,o[0],5000,o[1]);t(c,'Tire rotation',182,o[0]+40,7500,o[1]+1500);t(c,'Brake check',365,o[2],15000,o[3]);t(c,'Engine & cabin air filters',365,o[2]+30,15000,o[3]+800);t(c,'Wiper blades',365,o[4]);t(c,'Registration renewal',365,o[5]);t(c,'State inspection',365,o[6]);t(c,'Insurance renewal',182,o[7])};
+  std('sedan',[150,4600,200,9000,300,330,250,60]);std('suv',[60,1800,120,4000,100,200,340,120]);std('murano',[200,0,380,0,400,120,90,170]);std('g37',[90,0,260,0,200,300,200,30]);
+  const L=[];const l=(car,daysAgo,mi,cost,what,shop)=>L.push({id:uid(),car,date:ago(daysAgo),mi,cost,what,shop});
+  l('sedan',150,36600,129,'Oil change','Mercedes dealer');l('sedan',200,32200,480,'Brake pads (front)','Mercedes dealer');l('suv',60,26900,135,'Oil change','Jiffy Lube');l('murano',200,96500,640,'Brakes','Local shop');l('g37',90,132000,89,'Oil change','Local shop');
+  return{v:1,notes:null,pin:null,sample:true,cars:C,tasks:T,log:L,info:{
+    sedan:[['Year / model',''],['VIN',''],['Plate',''],['Oil type',''],['Tire size',''],['Insurance','']],
+    suv:[['Year / model',''],['VIN',''],['Plate',''],['Oil type',''],['Tire size',''],['Insurance','']],
+    murano:[['Year / model',''],['VIN',''],['Plate',''],['Title in name of','Joe'],['Insurance',''],['Tire size','']],
+    g37:[['Year / model','2010 Infiniti G37x'],['VIN',''],['Plate',''],['Title in name of','Joe'],['Insurance',''],['Tire size','']]}};
+}
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.cars)S=seed();
+/* v2: emissions, battery, fluids, warranty, notes — added to new and existing data */
+function migrate(){if((S.v||1)>=2)return;
+  const ADD=[['Emissions inspection',730,null,null,['sedan','suv']],['Battery replacement',1461,null,null],['Coolant flush',1826,60000],['Brake fluid flush',730,null],['Transmission fluid',1826,60000]];
+  const AGO={sedan:[300,900,700,500,800],suv:[500,400,600,300,500],murano:[0,1500,1700,800,1600],g37:[0,1200,1900,900,1800]};
+  S.cars.forEach(c=>ADD.forEach(([name,every,emi,_,only],i)=>{if(only&&!only.includes(c.id))return;if(S.tasks.some(t=>t.car===c.id&&t.name===name))return;
+    const a=(AGO[c.id]||[365,365,365,365,365])[i];S.tasks.push({id:uid(),car:c.id,name,every,last:ago(a),everyMi:emi,lastMi:emi?Math.max(0,c.mi-Math.round(a*33)):null})}));
+  S.cars.forEach(c=>{const I=S.info[c.id]=S.info[c.id]||[];if(!I.some(r=>r[0]==='Warranty ends'))I.push(['Warranty ends',''])});
+  S.notes=S.notes||{};S.v=2}
+migrate();
+function migrate3(){if((S.v||1)>=3)return;S.cars.forEach(c=>{const I=S.info[c.id]=S.info[c.id]||[];if(!I.some(r=>r[0]==='Registered in'))I.unshift(['Registered in',c.id==='g37'?'Richmond, VA':''])});S.v=3}
+migrate3();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};save();
+const CAR=id=>S.cars.find(c=>c.id===id);
+/* v4: calmer sample data: 2 overdue, 4 due soon, the rest on schedule */
+function tidySample(){if((S.v||1)>=4)return;S.v=4;if(!S.sample)return;
+  const by=S.cars.map(c=>S.tasks.filter(t=>t.car===c.id).map(t=>({t,s:st(t)})).sort((a,b)=>a.s.score-b.s.score)),L=[];for(let k=0;by.some(x=>x[k]);k++)[3,0,2,1].forEach(j=>by[j]&&by[j][k]&&L.push(by[j][k]));
+  L.forEach(({t},i)=>{const c=CAR(t.car);const d=i<2?-(6+i*5):i<6?8+(i-2)*6:45+((i*37)%300);
+    t.last=addDays(today(),d-t.every);if(t.everyMi)t.lastMi=c.mi-t.everyMi+(i<2?-200:i<6?400+(i-2)*50:1500+((i*411)%3000))});save()}
+tidySample();
+/* v5: real models, body styles for drawings, photos, Mercedes oil schedule */
+function migrate5(){if((S.v||1)>=5)return;S.v=5;S.photos=S.photos||{};
+  const U={sedan:{name:'Mercedes E350',sub:'2012 E350 Sport 4MATIC · White',body:'sedan',color:'#ececef',ym:'2012 Mercedes-Benz E350 Sport 4MATIC'},suv:{name:'Mercedes GLC 350',sub:'2020 GLC 350 4MATIC · White',body:'suv',color:'#ececef',ym:'2020 Mercedes-Benz GLC 350 4MATIC'},murano:{name:'Nissan Murano',sub:'2005 Murano 3.5L · Blue',body:'suv',color:'#2f5fa8',ym:'2005 Nissan Murano 3.5L V6'},g37:{name:'Infiniti G37x',sub:'2010 G37x · Black',body:'sedan',color:'#2a2a2e',ym:'2010 Infiniti G37x'}};
+  S.cars.forEach(c=>{const u=U[c.id];if(!u)return;if(/^(Mercedes Sedan|Mercedes SUV|Nissan Murano|Infiniti G37x)$/.test(c.name))c.name=u.name;c.sub=u.sub;c.body=u.body;c.color=u.color;
+    const I=S.info[c.id]=S.info[c.id]||[];const ym=I.find(r=>r[0]==='Year / model');if(ym&&!ym[1])ym[1]=u.ym;
+    if(c.grp==='mine'){const o=S.tasks.find(t=>t.car===c.id&&t.name==='Oil change');if(o&&o.everyMi===5000){const left=o.lastMi+o.everyMi-c.mi;o.everyMi=10000;o.every=365;if(S.sample)o.lastMi=c.mi-10000+left}}});save()}
+migrate5();
+/* v6: sample data keeps one car (Heather's GLC) fully up to date */
+function migrate6(){if((S.v||1)>=6)return;S.v=6;if(!S.sample)return;S.tasks.filter(t=>t.car==='suv').forEach((t,i)=>{if(st(t).cls==='ok')return;const c=CAR(t.car);t.last=addDays(today(),75+i*20-t.every);if(t.everyMi)t.lastMi=c.mi-t.everyMi+2500});save()}
+migrate6();
+/* v7: Kelley Blue Book values (private party, good condition, typical miles), editable on Info */
+function migrate7(){if((S.v||1)>=7)return;S.v=7;const V={sedan:'$8,300',suv:'$21,100',murano:'$2,700',g37:'$7,400'};
+  S.cars.forEach(c=>{const I=S.info[c.id]=S.info[c.id]||[];if(!I.some(r=>r[0]==='KBB value')){I.splice(1,0,['KBB value',V[c.id]||''],['KBB checked','Dec 2026 · private party, good condition'])}});save()}
+migrate7();
+/* v8: (no longer used) */
+function migrate8(){if((S.v||1)>=8)return;S.v=8;save()}
+migrate8();
+/* v9: the Murano is Joe's utility vehicle */
+function migrate9(){if((S.v||1)>=9)return;S.v=9;const c=CAR('murano');if(c){if(c.who==='Elise')c.who='Joe';c.grp='mine'}save()}
+migrate9();
+/* v10: "Registered / Garaged" drives the emissions reminder (Northern Virginia only) */
+const REG='Registered / Garaged';
+const NOVA=/\b(arlington|fairfax|loudoun|prince william|stafford|alexandria|falls church|manassas|reston|herndon|vienna|mc ?lean|great falls|chantilly|centreville|springfield|annandale|burke|lorton|oakton|tysons|leesburg|ashburn|sterling|purcellville|woodbridge|dale city|dumfries|haymarket|gainesville|bristow)\b/i;
+const regOf=c=>{const r=(S.info[c.id]||[]).find(r=>r[0]===REG);return r?r[1]:''};
+function syncEmissions(c){const v=(regOf(c)||'').trim();if(!v)return 0;const need=NOVA.test(v),i=S.tasks.findIndex(t=>t.car===c.id&&t.name==='Emissions inspection');
+  if(need&&i<0){S.tasks.push({id:uid(),car:c.id,name:'Emissions inspection',every:730,last:addDays(today(),-365),everyMi:null,lastMi:null});return 1}
+  if(!need&&i>=0){S.tasks.splice(i,1);return -1}return 0}
+function migrate10(){if((S.v||1)>=10)return;S.v=10;S.cars.forEach(c=>{const I=S.info[c.id]=S.info[c.id]||[];const r=I.find(r=>r[0]==='Registered in');if(r)r[0]=REG;else if(!I.some(r=>r[0]===REG))I.unshift([REG,'']);syncEmissions(c)});save()}
+migrate10();
+/* v11: copies that cleared sample data before the reset existed: if nothing real has been logged, clear the leftover sample dates */
+function migrate11(){if((S.v||1)>=11)return;S.v=11;if(!S.sample&&!(S.log||[]).length)S.tasks.forEach(t=>{t.last=null;t.lastMi=null});save()}
+migrate11();
+function runMigrations(){migrate();migrate3();tidySample();migrate5();migrate6();migrate7();migrate8();migrate9();migrate10();migrate11()}
+function loadSample(){const pin=S.pin;S=seed();S.pin=pin;runMigrations();save()}
+/* v12: one-time, bring the example data back for a copy that cleared it and hasn't logged anything real */
+function migrate12(){if((S.v||1)>=12)return;if(!S.sample&&!(S.log||[]).length&&S.tasks.every(t=>!t.last)){loadSample()}S.v=12;save()}
+migrate12();
+const kbb=c=>{const r=(S.info[c.id]||[]).find(r=>r[0]==='KBB value');return r&&r[1]?r[1]:''};
+/* drawings: simple side profiles in each car's colour */
+function carArt(c,big){const k=c.id+(big?'b':''),col=c.color||'#8e8e93',dark=/^#(2|1|0)/.test(col);
+  const P=c.body==='suv'?{b:'M18 92 L18 68 Q20 57 36 55 L72 51 Q90 25 122 21 L228 21 Q250 23 263 47 L292 54 Q305 58 305 73 L305 92 Z',w:['M86 50 Q100 30 123 27 L170 27 L170 50 Z','M176 27 L225 27 Q243 29 255 50 L176 50 Z'],wh:[[78,92,21],[250,92,21]]}
+    :{b:'M20 90 L20 72 Q22 63 40 61 L96 57 Q122 35 152 31 L204 31 Q230 33 252 55 L286 61 Q302 64 303 76 L303 90 Z',w:['M110 56 Q130 39 153 37 L178 37 L178 56 Z','M184 37 L203 37 Q222 39 240 56 L184 56 Z'],wh:[[80,90,19],[250,90,19]]};
+  return`<svg class="art" viewBox="0 0 320 118" role="img" aria-label="${esc(c.name)} drawing"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="1"/><stop offset="1" stop-color="${col}" stop-opacity=".82"/></linearGradient></defs>
+  <ellipse cx="162" cy="${P.wh[0][1]+P.wh[0][2]-1}" rx="150" ry="6" fill="#000" opacity=".6"/>
+  <path d="${P.b}" fill="url(#g${k})" stroke="${dark?'rgba(255,255,255,.28)':'rgba(0,0,0,.15)'}" stroke-width="1.2"/>
+  ${P.w.map(d=>`<path d="${d}" fill="#0e1116" opacity=".92"/>`).join('')}
+  <path d="M34 ${c.body==='suv'?70:74} L296 ${c.body==='suv'?70:74}" stroke="${dark?'rgba(255,255,255,.18)':'rgba(0,0,0,.12)'}" stroke-width="1.5"/>
+  <rect x="${c.body==='suv'?294:292}" y="${c.body==='suv'?60:66}" width="10" height="5" rx="2" fill="#ffd9a0" opacity=".9"/><rect x="20" y="${c.body==='suv'?64:72}" width="7" height="5" rx="2" fill="#ff453a" opacity=".85"/>
+  ${P.wh.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+3}" fill="#000"/><circle cx="${x}" cy="${y}" r="${r}" fill="#151517"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#9a9aa0"/><circle cx="${x}" cy="${y}" r="${r*.18}" fill="#3a3a3e"/>`).join('')}</svg>`}
+const SHOT={}; /* photos off for now: see cars/ note in the commit */
+const pic=(c,big)=>SHOT[c.id]?`<img class="art shot" src="cars/${c.id}.webp" alt="${esc(c.name)}" loading="lazy">`:carArt(c,big);
+let nextTab=null,tab='over',grpF='all',openDone=null,openEdit=null,toastT,showBk=false,pendR=null;
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)};
+const yr=()=>today().slice(0,4);
+
+function st(t){if(!t.last)return{cls:'unset',txt:'Tap to set when it was last done',sh:'Set date',score:1e9};const c=CAR(t.car),dl=diff(today(),addDays(t.last,t.every));const ml=t.everyMi&&t.lastMi!=null?t.lastMi+t.everyMi-c.mi:null;
+  const cls=(dl<0||(ml!=null&&ml<0))?'over':(dl<=30||(ml!=null&&ml<=500))?'soon':'ok';
+  let txt=dl<0?`${-dl} days overdue`:dl===0?'Due today':`Due in ${dl} days`;
+  if(ml!=null)txt+=ml<0?` · ${(-ml).toLocaleString()} mi over`:` · ${ml.toLocaleString()} mi left`;
+  const sh=(ml!=null&&ml<0)?`${(-ml).toLocaleString()} mi over`:dl<0?`${-dl}d late`:(ml!=null&&ml<=500)?`${ml.toLocaleString()} mi`:dl===0?'Today':dl<=30?`${dl}d`:toD(addDays(t.last,t.every)).toLocaleDateString(undefined,dl>300?{month:'short',year:'numeric'}:{month:'short',day:'numeric'});
+  return{cls,txt,sh,score:Math.min(dl,ml!=null?ml/40:1e9)}}
+const worst=id=>{const s=S.tasks.filter(t=>t.car===id).map(st);return s.some(x=>x.cls==='over')?'over':s.some(x=>x.cls==='soon')?'soon':'ok'};
+const spent=id=>S.log.filter(l=>(!id||l.car===id)&&l.date.startsWith(yr())).reduce((s,l)=>s+(+l.cost||0),0);
+
+function dueRow(t,showCar){const s=st(t),c=CAR(t.car);
+  const f=openDone===t.id?`<form class="form lf" data-f="done" data-id="${t.id}"><label>Date<input name="date" type="date" value="${today()}"></label><label>Mileage<input name="mi" type="number" inputmode="numeric" value="${c.mi}"></label><label>Cost (optional)<input name="cost" type="number" step="0.01" inputmode="decimal"></label><label>Shop / note<input name="shop" placeholder="Who did it?"></label><button class="pri">Log it</button><button type="button" data-act="cancel">Cancel</button></form>`:'';
+  const ed=openEdit===t.id?`<form class="form lf" data-f="edit" data-id="${t.id}"><label>Service<input name="name" required value="${esc(t.name)}"></label><label>Every (months)<input name="mo" type="number" inputmode="numeric" min="1" value="${Math.round(t.every/30.4)}"></label><label>or every (miles)<input name="emi" type="number" inputmode="numeric" value="${t.everyMi||''}" placeholder="optional"></label><label>Last done<input name="last" type="date" value="${t.last||''}"></label><label>Mileage then<input name="lmi" type="number" inputmode="numeric" value="${t.lastMi??''}" placeholder="optional"></label><button class="pri">Save</button><button type="button" data-act="cancel">Cancel</button></form>`:'';
+  return`<div class="r"><button type="button" class="rn" data-act="edit" data-id="${t.id}" aria-label="Edit ${esc(t.name)}"><b>${esc(t.name)}</b><span class="sm mute" style="display:block">${showCar?`<span style="color:#d1d1d6">${esc(c.name)}</span> · `:''}${esc(s.txt)}</span></button><span class="pill ${s.cls}">${esc(s.sh)}</span>${openDone===t.id||openEdit===t.id?'<span></span>':`<button class="chk" data-act="done" data-id="${t.id}" aria-label="Mark ${esc(t.name)} done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}${f}${ed}</div>`}
+function card(c){const ts=S.tasks.filter(t=>t.car===c.id).map(t=>({t,s:st(t)})).sort((a,b)=>a.s.score-b.s.score),n=ts[0],ov=ts.filter(x=>x.s.cls==='over').length;
+const sn=ts.filter(x=>x.s.cls==='soon').length,un=ts.some(x=>x.s.cls==='unset'),w=ov?'over':sn?'soon':un?'unset':'ok';
+  return`<a class="card" href="#car-${c.id}"><div class="pic">${pic(c)}</div><div class="t"><h3>${esc(c.name)}</h3><span class="pill ${w}">${ov?ov+' late':sn?sn+' due':un?'Set up':'On track'}</span></div>
+  <div class="who">${esc(c.who)} · ${c.mi.toLocaleString()} mi</div>${kbb(c)?`<div class="kbb">KBB ${esc(kbb(c))}</div>`:''}<div class="n">${n?`<span>Next</span> ${esc(n.t.name)}`:'<span>Nothing scheduled</span>'}</div></a>`}
+
+function vHome(){const all=S.tasks.map(t=>({t,s:st(t)})).filter(x=>x.s.cls==='over'||x.s.cls==='soon').sort((a,b)=>a.s.score-b.s.score);
+  const over=all.filter(x=>x.s.cls==='over').length,f=all;
+  const need=S.cars.map(c=>({c,n:S.tasks.filter(t=>t.car===c.id&&!t.last).length})).filter(x=>x.n);
+  const up=S.tasks.map(t=>({t,s:st(t)})).filter(x=>x.s.cls==='ok'&&diff(today(),addDays(x.t.last,x.t.every))<=90).sort((a,b)=>a.s.score-b.s.score).slice(0,8);
+  return`<div class="hd"><span class="mute" style="font-size:15px">${over?`${over} overdue · ${all.length-over} coming up`:all.length?`${all.length} coming up in the next 30 days`:need.length?'Set last-done dates to start tracking':'All four cars are on schedule'}</span><span class="sm mute">${money(spent())} spent in ${yr()}${S.sample?' · sample data':''}</span></div>
+  <div class="grid cars">${S.cars.slice().sort((a,b)=>(a.grp==='mine'?0:1)-(b.grp==='mine'?0:1)).map(card).join('')}</div>
+  ${need.length?`<div class="sec" style="margin-top:24px"><div class="hd"><h2>Finish setting up</h2><span class="sm mute">When was each service last done?</span></div><div class="due">${need.map(x=>`<a class="r setup" href="#car-${x.c.id}" data-act="setup"><div><b>${esc(x.c.name)}</b><div class="sm mute">${x.n} service${x.n===1?'':'s'} need a last-done date</div></div><span class="pill unset">Set dates</span><span class="chev">›</span></a>`).join('')}</div><p class="sm mute" style="margin:8px 0 0">Not sure? A best guess is fine. Use the date on the windshield sticker or the last receipt.</p></div>`:''}
+  <div class="sec" style="margin-top:24px"><div class="hd"><h2>What's due</h2><span class="sm mute">Tap a service to edit it, ✓ to log it</span></div>
+  ${f.length?`<div class="due">${f.map(x=>dueRow(x.t,true)).join('')}</div>`:'<div class="empty">Nothing due in the next 30 days.</div>'}</div>
+  <div class="sec"><div class="hd"><h2>What's upcoming</h2><span class="sm mute">Next 31 to 90 days</span></div>
+  ${up.length?`<div class="due">${up.map(x=>dueRow(x.t,true)).join('')}</div>`:'<div class="empty">Nothing else in the next 90 days.</div>'}</div>${bkNag()}`}
+
+function vCar(c){const tabs=[['over','Overview'],['sched','Schedule'],['hist','History'],['info','Info'],['notes','Notes']];
+  const T=S.tasks.filter(t=>t.car===c.id).sort((a,b)=>st(a).score-st(b).score);let b='';const nO=T.filter(t=>st(t).cls==='over').length,nS=T.filter(t=>st(t).cls==='soon').length,nU=T.some(t=>!t.last),w=nO?'over':nS?'soon':nU?'unset':'ok';
+  if(tab==='over')b=`<div class="sum"><div><span class="mute">Spent ${yr()}</span><b>${money(spent(c.id))}</b></div><div><span class="mute">Lifetime logged</span><b>${money(S.log.filter(l=>l.car===c.id).reduce((s,l)=>s+(+l.cost||0),0))}</b></div><div><span class="mute">Overdue</span><b>${nO}</b></div><div><span class="mute">Due in 30 days</span><b>${nS}</b></div></div>
+    <form class="form" data-f="mi" style="margin-top:0"><label>Update mileage<input name="mi" type="number" inputmode="numeric" value="${c.mi}"></label><button class="pri">Save mileage</button>${c.grp==='family'?`<button type="button" data-act="ask">Copy text to ${esc(c.who)}</button>`:''}</form>
+    ${c.grp==='family'?`<p class="note">Joe doesn't drive this one, so the reminders run mostly by date. Use the button to ask ${esc(c.who)} for the mileage, then type it in.</p>`:''}
+    <div class="sec"><h2>Coming up</h2><div class="due">${T.slice(0,4).map(t=>dueRow(t)).join('')}</div></div>`;
+  if(tab==='sched')b=`${T.length?'<p class="sm mute" style="margin:0 0 8px">Tap a service to change how often it’s due. Swipe left to delete it.</p>':''}<div class="due">${T.map(t=>`<div class="sw"><button class="swd" data-act="deltask" data-id="${t.id}" tabindex="-1">Delete</button><div class="swc">${dueRow(t)}</div></div>`).join('')||'<div class="empty">No services scheduled.</div>'}</div>
+    <form class="form" data-f="task"><label>New service<input name="name" required placeholder="Transmission fluid"></label><label>Every (months)<input name="mo" type="number" value="12" required></label><label>or every (miles)<input name="emi" type="number" placeholder="optional"></label><label>Last done<input name="last" type="date" value="${today()}"></label><button class="pri">Add</button></form>`;
+  if(tab==='hist'){const L=S.log.filter(l=>l.car===c.id).sort((a,b)=>b.date.localeCompare(a.date));
+    b=`${L.length?`<table class="stack"><thead><tr><th>Date</th><th>Service</th><th class="num">Mileage</th><th>Shop</th><th class="num">Cost</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td>${nice(l.date)}</td><td><b>${esc(l.what)}</b></td><td class="num">${l.mi?(+l.mi).toLocaleString():''}</td><td>${esc(l.shop)}</td><td class="num">${l.cost?money2(+l.cost):'—'}</td><td><button class="link" data-act="dellog" data-id="${l.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No services logged yet.</div>'}
+    <h3 style="margin-top:24px">Log something unscheduled</h3><form class="form" data-f="log"><label>What<input name="what" required placeholder="New battery"></label><label>Date<input name="date" type="date" value="${today()}"></label><label>Mileage<input name="mi" type="number" value="${c.mi}"></label><label>Cost<input name="cost" type="number" step="0.01"></label><label>Shop<input name="shop"></label><button class="pri">Add</button></form>`}
+  if(tab==='info'){const I=S.info[c.id]||[];b=`<div class="info">${I.map((r,i)=>`<label class="irow"><span>${esc(r[0])}</span><textarea class="grow" rows="1" data-info="${i}" placeholder="${r[0]===REG?'City or county, e.g. Reston, VA':'Add…'}">${esc(r[1])}</textarea>${r[0]===REG?`<em class="hint">${!r[1].trim()?'Add where the car is kept. Cars kept in Northern Virginia (Fairfax, Arlington, Loudoun, Prince William, Stafford, Alexandria, Falls Church, Manassas) get an emissions reminder every 2 years.':NOVA.test(r[1])?'Northern Virginia: emissions test every 2 years is on the schedule.':'No emissions test needed here.'} The DMV renewal card also says “Emissions Inspection Required” when it is.</em>`:''}</label>`).join('')}</div>
+    <form class="form" data-f="info"><label>New detail<input name="k" required placeholder="Key fob battery"></label><label>Value<input name="v"></label><button class="pri">Add</button></form>
+    <div class="note"><b>Car value:</b> KBB values change with mileage and condition. Check this car's current value at <a href="https://www.kbb.com/whats-my-car-worth/">kbb.com/whats-my-car-worth</a> and update it above.</div>
+    <div class="note"><b>Recalls:</b> check for open safety recalls with the VIN above at <a href="https://www.nhtsa.gov/recalls" style="color:var(--blue)">nhtsa.gov/recalls</a>. It's free and takes a minute. Worth doing once or twice a year.</div>`}
+  if(tab==='notes')b=`<p class="mute">Anything worth remembering about the ${esc(c.name)}: mechanic's number, quirks, what the shop said last time.</p>
+    <textarea id="notes" data-notes="${c.id}" rows="12" style="font-size:16px;line-height:1.5" placeholder="Preferred mechanic: …">${esc((S.notes||{})[c.id]||'')}</textarea><p class="sm mute" id="nsaved">Saves automatically.</p>`;
+  return`<p style="margin:0 0 10px"><a class="back" href="#home">‹ Cars</a></p><div class="ctop"><div class="hero">${pic(c,1)}</div><div class="chead"><h2>${esc(c.name)}</h2><p class="mute">${esc(c.sub)} · ${esc(c.who)}</p>${kbb(c)?`<p class="kbb">KBB value ${esc(kbb(c))}</p>`:''}<div class="mrow"><span class="mi">${c.mi.toLocaleString()}<small> mi</small></span><span class="pill ${w}">${nO?nO+' late':nS?nS+' due':nU?'Set up':'On track'}</span></div></div></div>
+  <div class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>${b}`}
+
+function costText(y){let o=`Joe's Garage — ${y} car costs\n`;S.cars.forEach(c=>{const L=S.log.filter(l=>l.car===c.id&&l.date.startsWith(y));if(!L.length)return;o+=`\n${c.name} (${c.who}): ${money2(L.reduce((s,l)=>s+(+l.cost||0),0))}\n`;L.forEach(l=>o+=`  – ${l.date} ${l.what}${l.shop?' @ '+l.shop:''}: ${l.cost?money2(+l.cost):'no cost'}\n`)});return o}
+function vCosts(){const y=yr();const R=S.cars.map(c=>{const L=S.log.filter(l=>l.car===c.id&&l.date.startsWith(y));return{c,n:L.length,t:L.reduce((s,l)=>s+(+l.cost||0),0)}});const tot=R.reduce((s,r)=>s+r.t,0)||1;
+  return`<p class="mute" style="margin:0">Spent on the cars in ${y}</p><h2 style="font-size:clamp(34px,7vw,44px);font-weight:700">${money(spent())}</h2><p class="mute">Every cost logged with a service, by car.</p>
+  <div class="sec">${R.map(r=>`<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>${esc(r.c.name)} <span class="mute sm">· ${esc(r.c.who)} · ${r.n} service${r.n===1?'':'s'}</span></b><b>${money2(r.t)}</b></div><div style="height:10px;background:var(--card2);border-radius:6px;margin-top:6px"><div style="height:100%;width:${(r.t/tot*100).toFixed(1)}%;background:var(--blue);border-radius:6px"></div></div></div>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="pri" data-act="copycost">Copy summary</button></div><pre style="background:var(--card);padding:14px;border-radius:12px;white-space:pre-wrap;font-size:14px;margin-top:16px">${esc(costText(y))}</pre>`}
+const bkJSON=()=>JSON.stringify({...S,backedUp:today()});
+const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+function bkNag(){if(S.sample||!S.log.length)return'';const n=okD(S.backedUp)?diff(S.backedUp,today()):null;if(n!=null&&n<60)return'';
+  return`<p class="note">${n==null?'No backup yet.':`Last backup was ${n} days ago.`} <a href="#prefs">Back up in Setup</a> so the records are safe if this phone is ever replaced.</p>`}
+function vBackup(){const r=pendR;return`<div class="sec"><h3>Backup</h3><p class="mute sm">Everything saves on this phone as you go. A backup is a copy you keep somewhere else, like an email or a note to yourself, in case the phone is replaced or its browser data gets cleared.</p>
+  <p style="margin:10px 0"><b>${okD(S.backedUp)?'Last backup '+nice(S.backedUp):'No backup yet'}</b> <span class="mute sm">· ${S.cars.length} cars, ${S.log.length} logged services</span></p>
+  <div class="row">${navigator.share?'<button class="pri" data-act="sharebk">Save backup…</button><button data-act="backup">Copy backup</button>':'<button class="pri" data-act="backup">Copy backup</button>'}<button data-act="showbk">${showBk?'Hide':'Show'} backup text</button></div>
+  ${showBk?`<textarea readonly rows="4" style="margin-top:10px">${esc(bkJSON())}</textarea><p class="sm mute">Select all of it, copy, and paste it into an email or note to yourself.</p>`:''}
+  ${r?`<div class="note" style="border:1px solid var(--amb)"><b>Replace everything on this phone?</b><p class="sm" style="margin:4px 0 10px">This backup has ${r.cars.length} cars and ${r.log.length} logged services${okD(r.backedUp)?', saved '+nice(r.backedUp):''}. What's on this phone now will be overwritten.</p><div class="row"><button class="pri" style="background:var(--red)" data-act="dorestore">Replace with backup</button><button data-act="cancelr">Cancel</button></div></div>`
+  :`<form class="form" data-f="restore"><label style="grid-column:1/-1">Restore from a backup<textarea name="j" rows="3" placeholder="Paste the backup text here"></textarea></label><button>Restore</button></form>`}</div>`}
+function vPrefs(){return`<h2>Setup</h2>${vInstall()}
+  <h3 style="margin-top:20px">Cars</h3><table class="stack"><thead><tr><th>Car</th><th>Driven by</th></tr></thead><tbody>${S.cars.map((c,i)=>`<tr><td><input data-car="${i}" data-k="name" value="${esc(c.name)}"></td><td><input data-car="${i}" data-k="who" value="${esc(c.who)}"></td></tr>`).join('')}</tbody></table>
+  ${vBackup()}
+  <div class="sec"><h3>PIN</h3><p class="mute sm">PIN lock is off for now.</p><form class="form" data-f="pin"><label>New 4-digit PIN<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button>Set PIN</button></form></div>
+  ${S.sample?`<div class="sec"><h3>Sample entries</h3><p class="mute sm">The service history, costs and last-done dates shown are examples. Clearing them keeps the cars and their service lists, and resets every service so Joe can enter when it was really last done.</p><button data-act="clearsample">Clear sample entries</button></div>`:`<div class="sec"><h3>Sample data</h3><p class="mute sm">Load example history, costs and dates to show how the app works. This replaces everything entered so far, so back up first if anything is real.</p><button data-act="loadsample">Load sample data</button></div>`}`}
+
+const app=document.getElementById('app');
+const curC=()=>CAR((location.hash.slice(1)||startH||'').slice(4));
+/* reopen on the last screen and tab used */
+let startH=null;try{const v=JSON.parse(localStorage.getItem(K+'.view'));if(v&&typeof v.h==='string'){startH=v.h;if(typeof v.tab==='string')tab=v.tab}}catch(e){}
+function render(){const h=location.hash.slice(1)||startH||'home';let c;try{localStorage.setItem(K+'.view',JSON.stringify({h,tab}))}catch(e){}
+  document.querySelectorAll('#nav a').forEach(x=>{const on=x.getAttribute('href')==='#'+(h.startsWith('car-')?'home':h==='prefs'||h==='costs'?h:'home');x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+  if(h.startsWith('car-')&&(c=CAR(h.slice(4))))app.innerHTML=vCar(c);else if(h==='costs')app.innerHTML=vCosts();else if(h==='prefs')app.innerHTML=vPrefs();else app.innerHTML=vHome();app.querySelectorAll('textarea.grow').forEach(fit)}
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+const copy=(t,m)=>{navigator.clipboard.writeText(t).then(()=>toast(m),()=>toast('Copy blocked, select and copy by hand'))};
+app.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;openDone=null;openEdit=null;render();return}
+  const g=e.target.closest('[data-grp]');if(g){grpF=g.dataset.grp;render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act;
+  if(a==='edit'){openEdit=openEdit===id?null:id;openDone=null;render();const i=app.querySelector('form[data-f=edit] input[name=mo]');if(i)i.focus();return}
+  if(a==='done'){openDone=id;openEdit=null;render();const i=app.querySelector('form[data-f=done] input[name=cost]');if(i)i.focus();return}
+  if(a==='cancel'){openDone=null;openEdit=null;render();return}
+  if(a==='deltask')S.tasks=S.tasks.filter(x=>x.id!==id);
+  if(a==='rmphoto'){delete S.photos[id];toast('Back to the default picture')}
+  if(a==='dellog')S.log=S.log.filter(x=>x.id!==id);
+  if(a==='ask'){const c=curC();copy(`Hi ${c.who}! What's the mileage on the ${c.name} right now? Keeping the service schedule up to date.`,'Message copied, paste it in a text')}
+  if(a==='copycost')copy(costText(yr()),'Summary copied');
+  if(a==='backup'){const p=navigator.clipboard?navigator.clipboard.writeText(bkJSON()):Promise.reject();
+    p.then(()=>{S.backedUp=today();save();render();toast('Backup copied. Paste it into an email or note to yourself.')},()=>{showBk=true;render();toast('Copy blocked. Select the text below instead.')});return}
+  if(a==='sharebk'){navigator.share({title:"Joe's Garage backup",text:bkJSON()}).then(()=>{S.backedUp=today();save();render();toast('Backup saved')},err=>{if(err&&err.name==='AbortError')return;showBk=true;render();toast('Sharing isn’t available here. Copy the text below.')});return}
+  if(a==='showbk')showBk=!showBk;
+  if(a==='cancelr')pendR=null;
+  if(a==='dorestore'&&pendR){S=pendR;pendR=null;showBk=false;migrate();migrate3();tidySample();migrate5();migrate6();migrate7();migrate8();runMigrations();migrate12();toast('Restored from backup')}
+  if(a==='setup'){nextTab='sched';return}
+  if(a==='loadsample'){loadSample();S.v=12;save();toast('Sample data loaded')}
+  if(a==='clearsample'){S.log=[];S.tasks.forEach(t=>{t.last=null;t.lastMi=null});S.sample=false;toast('Sample data cleared. Set each service’s last-done date to start tracking.')}
+  save();render()});
+let nT;app.addEventListener('input',e=>{const el=e.target;if(el.classList.contains('grow'))fit(el);if(el.dataset.notes==null)return;(S.notes=S.notes||{})[el.dataset.notes]=el.value;clearTimeout(nT);nT=setTimeout(()=>{save();const s=document.getElementById('nsaved');if(s)s.textContent='Saved'},400)});
+app.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.photo&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(800,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);
+    (S.photos=S.photos||{})[el.dataset.photo]=cv.toDataURL('image/jpeg',.8);save();render();toast('Photo added')};im.onerror=()=>toast('That photo couldn’t be read');im.src=fr.result};fr.readAsDataURL(el.files[0]);return}
+  if(el.dataset.info!=null){const c=curC(),row=S.info[c.id][el.dataset.info];row[1]=el.value;let ch=0;if(row[0]===REG)ch=syncEmissions(c);save();toast(ch>0?'Emissions test added to the schedule':ch<0?'Emissions test removed, not needed here':'Saved');if(row[0]===REG)render()}
+  if(el.dataset.car!=null){S.cars[el.dataset.car][el.dataset.k]=el.value;save();toast('Saved')}});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),k=f.dataset.f;let c=curC();
+  if(k==='done'){const t=S.tasks.find(x=>x.id===f.dataset.id);c=CAR(t.car);const mi=+d.mi||c.mi;if(mi>c.mi)c.mi=mi;t.last=d.date||today();if(t.everyMi)t.lastMi=mi;
+    S.log.push({id:uid(),car:c.id,date:t.last,mi,cost:d.cost?+d.cost:0,what:t.name,shop:d.shop});openDone=null;toast('Logged: '+t.name)}
+  if(k==='edit'){const t=S.tasks.find(x=>x.id===f.dataset.id);if(t){const tc=CAR(t.car),mo=+d.mo;t.name=String(d.name).trim()||t.name;if(mo>0&&mo!==Math.round(t.every/30.4))t.every=Math.round(mo*30.4);t.everyMi=d.emi?+d.emi:null;t.last=d.last||t.last;t.lastMi=t.everyMi?(d.lmi!==''?+d.lmi:(t.lastMi??tc.mi)):null;toast('Updated: '+t.name)}openEdit=null}
+  if(k==='mi'){c.mi=+d.mi;toast('Mileage updated')}
+  if(k==='task'){S.tasks.push({id:uid(),car:c.id,name:d.name,every:Math.round((+d.mo||12)*30.4),last:d.last||today(),everyMi:d.emi?+d.emi:null,lastMi:d.emi?c.mi:null});toast('Service added')}
+  if(k==='log'){const mi=+d.mi||c.mi;if(mi>c.mi)c.mi=mi;S.log.push({id:uid(),car:c.id,date:d.date||today(),mi,cost:d.cost?+d.cost:0,what:d.what,shop:d.shop});toast('Logged')}
+  if(k==='info')(S.info[c.id]=S.info[c.id]||[]).push([d.k,d.v]);
+  if(k==='pin'){if(!/^\d{4}$/.test(d.pin)){toast('Use 4 digits');return}S.pin=d.pin;toast('PIN saved')}
+  if(k==='restore'){try{const n=JSON.parse(String(d.j).trim());if(!n||!Array.isArray(n.cars)||!Array.isArray(n.tasks)||!Array.isArray(n.log))throw 0;pendR=n}catch(_){toast('That backup didn’t read correctly. Make sure you pasted all of it.');return}}
+  save();render()});
+addEventListener('hashchange',()=>{tab=nextTab||'over';nextTab=null;openDone=null;openEdit=null;startH=null;pendR=null;showBk=false;render();scrollTo(0,0)});
+
+/* swipe left to reveal Delete (schedule rows) */
+{let sw=null,x0=0,y0=0,dx=0,mode=null,open=null;const W=88;
+const close=()=>{if(open){open.querySelector('.swc').style.transform='';open=null}};
+app.addEventListener('pointerdown',e=>{const r=e.target.closest('.sw');if(!r||e.target.closest('.swd')||e.target.closest('form'))return;if(open&&open!==r)close();sw=r;x0=e.clientX;y0=e.clientY;dx=0;mode=null});
+app.addEventListener('pointermove',e=>{if(!sw)return;const mx=e.clientX-x0,my=e.clientY-y0;if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;mode=Math.abs(mx)>Math.abs(my)?'x':'y';if(mode==='x')sw.classList.add('drag')}
+  if(mode!=='x')return;const base=sw===open?-W:0;dx=Math.max(-W*1.4,Math.min(0,base+mx));sw.querySelector('.swc').style.transform=`translateX(${dx}px)`});
+const end=()=>{if(!sw)return;if(mode==='x'){sw.classList.remove('drag');const c=sw.querySelector('.swc');if(dx<-W/2){c.style.transform=`translateX(${-W}px)`;open=sw}else{c.style.transform='';if(open===sw)open=null}
+  const cancel=ev=>{ev.stopPropagation();ev.preventDefault()};const el=sw;el.addEventListener('click',cancel,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',cancel,{capture:true}),0)}sw=null;mode=null};
+app.addEventListener('pointerup',end);app.addEventListener('pointercancel',end);
+document.addEventListener('click',e=>{if(open&&!e.target.closest('.sw'))close()});}
+/* PIN — kept for later */
+const PIN_ON=false;
+const lock=document.getElementById('lock'),dots=document.getElementById('ldots'),lerr=document.getElementById('lerr'),lmsg=document.getElementById('lmsg');let entry='',first=null,unlocked=false;
+try{unlocked=sessionStorage.getItem(K+'.u')==='1'}catch(e){}
+const drawDots=()=>{dots.innerHTML=[0,1,2,3].map(i=>`<i class="${i<entry.length?'on':''}"></i>`).join('')};
+document.getElementById('lpad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`:'<span></span>').join('');
+if(!S.pin)lmsg.textContent='Create a 4-digit PIN';
+const unlock=()=>{lock.hidden=true;try{sessionStorage.setItem(K+'.u','1')}catch(e){}};
+const keyIn=k=>{lerr.textContent='';if(k==='⌫'){entry=entry.slice(0,-1);drawDots();return}if(entry.length<4)entry+=k;drawDots();if(entry.length<4)return;
+  setTimeout(()=>{if(!S.pin){if(first===null){first=entry;entry='';lmsg.textContent='Enter it again to confirm'}else if(first===entry){S.pin=entry;save();unlock()}else{first=null;entry='';lmsg.textContent='Create a 4-digit PIN';lerr.textContent='Those didn’t match. Try again.'}}
+  else if(entry===S.pin)unlock();else{entry='';lerr.textContent='Wrong PIN'}drawDots()},120)};
+document.getElementById('lpad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)keyIn(b.dataset.k)});
+addEventListener('keydown',e=>{if(lock.hidden)return;if(/^\d$/.test(e.key))keyIn(e.key);if(e.key==='Backspace')keyIn('⌫')});
+drawDots();if(PIN_ON&&!unlocked)lock.hidden=false;
+/* ---------- installed app: home-screen help in Setup, offline ---------- */
+let instEv=null;
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function vInstall(){if(isInstalled())return'';
+  return`<div class="note" style="margin-top:16px"><b>Add Joe's Garage to your home screen</b><p class="sm" style="margin:4px 0 ${instEv?'10px':'0'}">${instEv?'It opens like an app and works without a signal.':isIOS?'In Safari, tap Share, then Add to Home Screen. It opens like an app and works without a signal.':'Open your browser menu and tap Install app or Add to Home screen. It opens like an app and works without a signal.'}</p>${instEv?'<button class="pri" data-act="install">Add to home screen</button>':''}</div>`}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if((location.hash.slice(1)||startH)==='prefs')render()});
+app.addEventListener('click',e=>{if(!e.target.closest('[data-act="install"]')||!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})});
+addEventListener('appinstalled',()=>{instEv=null;render();toast('Added. Open Joe\'s Garage from your home screen.')});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+}
+</script>
+</body>
+</html>
