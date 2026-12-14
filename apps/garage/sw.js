@@ -1,6 +1,6 @@
 // Joe's Garage: offline support.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'garage-v1';
+const VERSION = 'garage-v2';
 const FILES = [
   './',
   'index.html',
@@ -13,7 +13,11 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/apple-touch-icon.png',
+  'cars/sedan.webp',
+  'cars/suv.webp',
+  'cars/murano.webp',
+  'cars/g37.webp'
 ];
 
 self.addEventListener('install', e => {

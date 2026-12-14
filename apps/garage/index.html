@@ -74,6 +74,7 @@ main.wrap{padding-top:12px;padding-bottom:calc(110px + env(safe-area-inset-botto
 .card .who{color:var(--mute);font-size:14px;margin-top:2px}.card .n{margin-top:12px;font-size:14px;color:#d1d1d6}.card .n span{color:var(--mute)}
 .pill{display:inline-block;min-width:76px;text-align:right;padding:5px 9px;border-radius:7px;font-weight:600;font-size:15px;color:#fff;white-space:nowrap;background:var(--grn)}.pill.over{background:var(--red)}.pill.soon{background:var(--amb)}.pill.ok{background:var(--grn)}
 .pic{height:84px;margin:-4px -4px 8px;display:grid;place-items:center;overflow:hidden;border-radius:12px}.pic .art{width:100%;max-width:240px;height:100%;object-fit:contain}.pic .photo{max-width:none;object-fit:cover;border-radius:12px}
+.phrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 14px}.phrow .link{color:var(--mute);font-size:14px}
 .hero{display:grid;place-items:center;margin:0 0 14px}.hero .art{width:100%;max-width:460px;height:auto}.hero .photo{max-height:260px;object-fit:cover;border-radius:16px}.pic .shot{max-width:100%;object-fit:contain}.hero .shot{max-height:220px;object-fit:contain}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:600;cursor:pointer;color:var(--blue)}
 .card{position:relative}.card .pill{position:absolute;top:10px;right:10px;flex:none;min-width:0;font-size:13px;padding:3px 8px}
@@ -158,7 +159,7 @@ function migrate(){if((S.v||1)>=2)return;
 migrate();
 function migrate3(){if((S.v||1)>=3)return;S.cars.forEach(c=>{const I=S.info[c.id]=S.info[c.id]||[];if(!I.some(r=>r[0]==='Registered in'))I.unshift(['Registered in',c.id==='g37'?'Richmond, VA':''])});S.v=3}
 migrate3();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};save();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){setTimeout(()=>{try{toast('Couldn’t save on this phone. Its storage may be full.')}catch(_){}},0);return false}};save();
 const CAR=id=>S.cars.find(c=>c.id===id);
 /* v4: calmer sample data: 2 overdue, 4 due soon, the rest on schedule */
 function tidySample(){if((S.v||1)>=4)return;S.v=4;if(!S.sample)return;
@@ -215,8 +216,9 @@ function carArt(c,big){const k=c.id+(big?'b':''),col=c.color||'#8e8e93',dark=/^#
   <path d="M34 ${c.body==='suv'?70:74} L296 ${c.body==='suv'?70:74}" stroke="${dark?'rgba(255,255,255,.18)':'rgba(0,0,0,.12)'}" stroke-width="1.5"/>
   <rect x="${c.body==='suv'?294:292}" y="${c.body==='suv'?60:66}" width="10" height="5" rx="2" fill="#ffd9a0" opacity=".9"/><rect x="20" y="${c.body==='suv'?64:72}" width="7" height="5" rx="2" fill="#ff453a" opacity=".85"/>
   ${P.wh.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+3}" fill="#000"/><circle cx="${x}" cy="${y}" r="${r}" fill="#151517"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#9a9aa0"/><circle cx="${x}" cy="${y}" r="${r*.18}" fill="#3a3a3e"/>`).join('')}</svg>`}
-const SHOT={}; /* photos off for now: see cars/ note in the commit */
-const pic=(c,big)=>SHOT[c.id]?`<img class="art shot" src="cars/${c.id}.webp" alt="${esc(c.name)}" loading="lazy">`:carArt(c,big);
+const SHOT={sedan:1,suv:1,murano:1,g37:1};
+const own=c=>{const p=(S.photos||{})[c.id];return typeof p==='string'&&p.startsWith('data:image/')?p:''};
+const pic=(c,big)=>own(c)?`<img class="art photo" src="${esc(own(c))}" alt="${esc(c.name)}">`:SHOT[c.id]?`<img class="art shot" src="cars/${c.id}.webp" alt="${esc(c.name)}" loading="lazy">`:carArt(c,big);
 let nextTab=null,tab='over',grpF='all',openDone=null,openEdit=null,toastT,showBk=false,pendR=null;
 const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)};
 const yr=()=>today().slice(0,4);
@@ -262,7 +264,7 @@ function vCar(c){const tabs=[['over','Overview'],['sched','Schedule'],['hist','H
   if(tab==='hist'){const L=S.log.filter(l=>l.car===c.id).sort((a,b)=>b.date.localeCompare(a.date));
     b=`${L.length?`<table class="stack"><thead><tr><th>Date</th><th>Service</th><th class="num">Mileage</th><th>Shop</th><th class="num">Cost</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td>${nice(l.date)}</td><td><b>${esc(l.what)}</b></td><td class="num">${l.mi?(+l.mi).toLocaleString():''}</td><td>${esc(l.shop)}</td><td class="num">${l.cost?money2(+l.cost):'—'}</td><td><button class="link" data-act="dellog" data-id="${l.id}">Delete</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No services logged yet.</div>'}
     <h3 style="margin-top:24px">Log something unscheduled</h3><form class="form" data-f="log"><label>What<input name="what" required placeholder="New battery"></label><label>Date<input name="date" type="date" value="${today()}"></label><label>Mileage<input name="mi" type="number" value="${c.mi}"></label><label>Cost<input name="cost" type="number" step="0.01"></label><label>Shop<input name="shop"></label><button class="pri">Add</button></form>`}
-  if(tab==='info'){const I=S.info[c.id]||[];b=`<div class="info">${I.map((r,i)=>`<label class="irow"><span>${esc(r[0])}</span><textarea class="grow" rows="1" data-info="${i}" placeholder="${r[0]===REG?'City or county, e.g. Reston, VA':'Add…'}">${esc(r[1])}</textarea>${r[0]===REG?`<em class="hint">${!r[1].trim()?'Add where the car is kept. Cars kept in Northern Virginia (Fairfax, Arlington, Loudoun, Prince William, Stafford, Alexandria, Falls Church, Manassas) get an emissions reminder every 2 years.':NOVA.test(r[1])?'Northern Virginia: emissions test every 2 years is on the schedule.':'No emissions test needed here.'} The DMV renewal card also says “Emissions Inspection Required” when it is.</em>`:''}</label>`).join('')}</div>
+  if(tab==='info'){const I=S.info[c.id]||[];b=`<div class="phrow"><label class="btn">${own(c)?'Change photo':'Use your own photo'}<input type="file" accept="image/*" data-photo="${c.id}" hidden></label>${own(c)?`<button class="link" data-act="rmphoto" data-id="${c.id}">Go back to the standard picture</button>`:''}</div><div class="info">${I.map((r,i)=>`<label class="irow"><span>${esc(r[0])}</span><textarea class="grow" rows="1" data-info="${i}" placeholder="${r[0]===REG?'City or county, e.g. Reston, VA':'Add…'}">${esc(r[1])}</textarea>${r[0]===REG?`<em class="hint">${!r[1].trim()?'Add where the car is kept. Cars kept in Northern Virginia (Fairfax, Arlington, Loudoun, Prince William, Stafford, Alexandria, Falls Church, Manassas) get an emissions reminder every 2 years.':NOVA.test(r[1])?'Northern Virginia: emissions test every 2 years is on the schedule.':'No emissions test needed here.'} The DMV renewal card also says “Emissions Inspection Required” when it is.</em>`:''}</label>`).join('')}</div>
     <form class="form" data-f="info"><label>New detail<input name="k" required placeholder="Key fob battery"></label><label>Value<input name="v"></label><button class="pri">Add</button></form>
     <div class="note"><b>Car value:</b> KBB values change with mileage and condition. Check this car's current value at <a href="https://www.kbb.com/whats-my-car-worth/">kbb.com/whats-my-car-worth</a> and update it above.</div>
     <div class="note"><b>Recalls:</b> check for open safety recalls with the VIN above at <a href="https://www.nhtsa.gov/recalls" style="color:var(--blue)">nhtsa.gov/recalls</a>. It's free and takes a minute. Worth doing once or twice a year.</div>`}
@@ -289,7 +291,7 @@ function vBackup(){const r=pendR;return`<div class="sec"><h3>Backup</h3><p class
 function vPrefs(){return`<h2>Setup</h2>${vInstall()}
   <h3 style="margin-top:20px">Cars</h3><table class="stack"><thead><tr><th>Car</th><th>Driven by</th></tr></thead><tbody>${S.cars.map((c,i)=>`<tr><td><input data-car="${i}" data-k="name" value="${esc(c.name)}"></td><td><input data-car="${i}" data-k="who" value="${esc(c.who)}"></td></tr>`).join('')}</tbody></table>
   ${vBackup()}
-  <div class="sec"><h3>PIN</h3><p class="mute sm">PIN lock is off for now.</p><form class="form" data-f="pin"><label>New 4-digit PIN<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button>Set PIN</button></form></div>
+  <div class="sec"><h3>PIN lock</h3><p class="mute sm">${S.pin?'On. The app asks for your PIN each time it opens.':'Off. Set a 4-digit PIN if you want the app to ask for it each time it opens.'} Write it down somewhere safe: there\'s no way to reset a forgotten PIN.</p><form class="form" data-f="pin"><label>${S.pin?'New':'Choose a'} 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label><button>${S.pin?'Change PIN':'Turn on PIN'}</button>${S.pin?'<button type="button" data-act="pinoff">Turn off PIN</button>':''}</form></div>
   ${S.sample?`<div class="sec"><h3>Sample entries</h3><p class="mute sm">The service history, costs and last-done dates shown are examples. Clearing them keeps the cars and their service lists, and resets every service so Joe can enter when it was really last done.</p><button data-act="clearsample">Clear sample entries</button></div>`:`<div class="sec"><h3>Sample data</h3><p class="mute sm">Load example history, costs and dates to show how the app works. This replaces everything entered so far, so back up first if anything is real.</p><button data-act="loadsample">Load sample data</button></div>`}`}
 
 const app=document.getElementById('app');
@@ -308,7 +310,8 @@ app.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){
   if(a==='done'){openDone=id;openEdit=null;render();const i=app.querySelector('form[data-f=done] input[name=cost]');if(i)i.focus();return}
   if(a==='cancel'){openDone=null;openEdit=null;render();return}
   if(a==='deltask')S.tasks=S.tasks.filter(x=>x.id!==id);
-  if(a==='rmphoto'){delete S.photos[id];toast('Back to the default picture')}
+  if(a==='rmphoto'){delete S.photos[id];toast('Back to the standard picture')}
+  if(a==='pinoff'){delete S.pin;toast('PIN lock is off')}
   if(a==='dellog')S.log=S.log.filter(x=>x.id!==id);
   if(a==='ask'){const c=curC();copy(`Hi ${c.who}! What's the mileage on the ${c.name} right now? Keeping the service schedule up to date.`,'Message copied, paste it in a text')}
   if(a==='copycost')copy(costText(yr()),'Summary copied');
@@ -336,7 +339,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.f
   if(k==='task'){S.tasks.push({id:uid(),car:c.id,name:d.name,every:Math.round((+d.mo||12)*30.4),last:d.last||today(),everyMi:d.emi?+d.emi:null,lastMi:d.emi?c.mi:null});toast('Service added')}
   if(k==='log'){const mi=+d.mi||c.mi;if(mi>c.mi)c.mi=mi;S.log.push({id:uid(),car:c.id,date:d.date||today(),mi,cost:d.cost?+d.cost:0,what:d.what,shop:d.shop});toast('Logged')}
   if(k==='info')(S.info[c.id]=S.info[c.id]||[]).push([d.k,d.v]);
-  if(k==='pin'){if(!/^\d{4}$/.test(d.pin)){toast('Use 4 digits');return}S.pin=d.pin;toast('PIN saved')}
+  if(k==='pin'){if(!/^\d{4}$/.test(d.pin)){toast('Use 4 digits');return}S.pin=d.pin;try{sessionStorage.setItem(K+'.u','1')}catch(_){}toast('PIN lock is on')}
   if(k==='restore'){try{const n=JSON.parse(String(d.j).trim());if(!n||!Array.isArray(n.cars)||!Array.isArray(n.tasks)||!Array.isArray(n.log))throw 0;pendR=n}catch(_){toast('That backup didn’t read correctly. Make sure you pasted all of it.');return}}
   save();render()});
 addEventListener('hashchange',()=>{tab=nextTab||'over';nextTab=null;openDone=null;openEdit=null;startH=null;pendR=null;showBk=false;render();scrollTo(0,0)});
@@ -364,7 +367,7 @@ const keyIn=k=>{lerr.textContent='';if(k==='⌫'){entry=entry.slice(0,-1);drawDo
   else if(entry===S.pin)unlock();else{entry='';lerr.textContent='Wrong PIN'}drawDots()},120)};
 document.getElementById('lpad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)keyIn(b.dataset.k)});
 addEventListener('keydown',e=>{if(lock.hidden)return;if(/^\d$/.test(e.key))keyIn(e.key);if(e.key==='Backspace')keyIn('⌫')});
-drawDots();if(PIN_ON&&!unlocked)lock.hidden=false;
+drawDots();if((PIN_ON||S.pin)&&!unlocked)lock.hidden=false;
 /* ---------- installed app: home-screen help in Setup, offline ---------- */
 let instEv=null;
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
