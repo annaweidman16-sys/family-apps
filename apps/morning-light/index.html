@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Light</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fbf2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1722" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Morning Light">
+<style>
+/* Fonts are bundled so the app looks right offline (SIL Open Font License, see fonts/) */
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-500.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-500-italic.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/nunito-sans-400.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/nunito-sans-600.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-sans-700.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE: tender, unhurried, few words, lots of air
+   IDEA: a sunrise — each step of the morning lifts the sun a little higher
+   PICTURE: dawn sky over soft layered hills; the sun breathes with her
+   COLOUR and TYPE: blush dawn, plum ink, apricot sun; Cormorant italic for words of the day, Nunito Sans for everything else
+   LAYOUT: one phone-width column; sky on top, the day's single step below */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf2ec,#1c1722);--ink:light-dark(#3a2c3c,#f4ebe6);--soft:light-dark(#7c6a7d,#b9a9ba);
+--card:light-dark(#fffaf7,#261f2d);--line:light-dark(#efdfd6,#3a3043);--plum:light-dark(#7d4772,#e6abd2);--onplum:light-dark(#fff,#2a1d29);
+--sun:#f4a65b;--sky1:light-dark(#f6c9b3,#3b2a45);--sky2:light-dark(#fbe7dc,#6b4458);
+--h1:light-dark(#e9b9b0,#4a3248);--h2:light-dark(#cf9aa4,#3a2739);--h3:light-dark(#a87790,#2a1e2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{position:relative;height:clamp(150px,30vh,330px);height:clamp(150px,30svh,330px);overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+#rise{transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
+#core{transform-box:fill-box;transform-origin:center;transition:transform 6s ease-in-out}
+#core.in{transform:scale(1.45);transition-duration:4s}
+.tabs{display:flex;gap:4px;justify-content:center;padding:10px 16px 0}
+.tabs button{border:0;background:none;padding:10px 18px;min-height:44px;border-radius:999px;color:var(--soft);font-weight:600;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.tabs button:focus-visible,.btn:focus-visible,.link:focus-visible,.chip:focus-visible,.cell:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+</style>
+<header class="sky" aria-hidden="true">
+  <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="ball" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe2b0"/><stop offset="1" stop-color="var(--sun)"/></radialGradient>
+    </defs>
+    <g id="rise" style="transform:translateY(80px)">
+      <g id="core">
+        <circle cx="200" cy="120" r="80" fill="url(#glow)"/>
+        <circle cx="200" cy="120" r="30" fill="url(#ball)"/>
+      </g>
+    </g>
+    <path d="M0 175 C70 150 130 160 200 172 S330 150 400 165 V240 H0Z" fill="var(--h1)"/>
+    <path d="M0 200 C90 178 150 196 230 190 S350 176 400 192 V240 H0Z" fill="var(--h2)"/>
+    <path d="M0 222 C110 208 210 224 290 214 S370 208 400 214 V240 H0Z" fill="var(--h3)"/>
+  </svg>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="today" aria-pressed="true">Today</button>
+  <button data-tab="back" aria-pressed="false">Look back</button>
+</nav>
+
+<style>
+main{max-width:560px;margin:0 auto;padding:18px max(5vw,20px) 56px}
+.step{animation:fade .7s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{color:var(--soft);font-size:15px;margin:0 0 6px}
+h1{font:500 clamp(32px,8vw,42px)/1.08 "Cormorant Garamond",serif;margin:0 0 12px;text-wrap:balance}
+h2{font:600 21px/1.3 "Nunito Sans",sans-serif;margin:0 0 14px;text-wrap:balance}
+.quote{font:italic 500 clamp(26px,6.4vw,34px)/1.22 "Cormorant Garamond",serif;margin:4px 0 10px;text-wrap:balance}
+.by{color:var(--soft);margin:0 0 26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:0;border-radius:999px;background:var(--plum);color:var(--onplum);font-weight:700;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:22px max(5vw,20px) calc(34px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%)}
+.nav>div{max-width:520px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nav .btn{min-width:132px}
+.step{text-align:center}.prog,.chips,.row,.mood,.seg,.seg .tabs{justify-content:center}.breath .prog{align-self:center}
+.step textarea,.wk,.bars,.mhead,.grid{text-align:left}.grid{text-align:center}
+.fill{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-height:calc(100vh - clamp(150px,30vh,330px) - 188px);min-height:calc(100svh - clamp(150px,30svh,330px) - 188px)}
+.fill>.prog{margin:0 0 auto;padding-bottom:14px;align-self:stretch;justify-content:center}.fill:has(>.prog)::after{content:"";margin-top:auto;height:18px}
+.step.fill.breath{justify-content:center}.step.fill.breath>.prog{align-self:stretch;justify-content:center}
+.fill .quote{font-size:clamp(32px,8.6vw,44px)}
+.fill h2{font-size:clamp(22px,6vw,30px);line-height:1.25;margin-bottom:12px}
+.fill .chips{gap:10px}.fill .chip{min-height:50px;font-size:18px;padding:0 18px 0 14px}.fill .chip .d{width:20px;height:20px}
+.fill textarea{min-height:min(180px,18svh);font-size:18px}
+.fill h1{font-size:clamp(36px,9.5vw,48px)}
+.welcome{text-align:center;padding-top:clamp(8px,4svh,40px)}.welcome .btn{margin:14px auto 2px;min-width:220px}
+main{padding-bottom:124px}
+@media (max-height:700px){main{padding-top:12px}h1{margin-bottom:8px}.prog{margin-bottom:12px}.breath .lab{font-size:26px;margin:4px 0 6px}}
+.prog{display:flex;gap:6px;margin:0 0 18px}.prog i{width:22px;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 18px 0 12px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.chip .d{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+textarea{width:100%;min-height:120px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:17px;resize:vertical}
+textarea:focus{outline:2px solid var(--plum);outline-offset:1px}
+.breath{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.breath .prog{align-self:flex-start}.breath .eyebrow{margin:0}
+.bsun{width:min(200px,52vw,24svh);aspect-ratio:1;margin:6px auto 4px;animation:descend 1.8s cubic-bezier(.3,.7,.3,1) both}
+.bsun svg{width:100%;height:100%;overflow:visible}
+@keyframes descend{from{transform:translateY(-200px);opacity:0}to{transform:none;opacity:1}}
+#bcore{transform-box:fill-box;transform-origin:center;transform:scale(.8);transition:transform 6s ease-in-out}
+#bcore.in{transform:scale(1.25);transition-duration:4s}.breath .lab{font:italic 500 30px/1.2 "Cormorant Garamond",serif;margin:8px 0 10px;min-height:1.2em}
+.rounds{display:flex;gap:8px;justify-content:center;margin-bottom:6px}.rounds i{width:9px;height:9px;border-radius:50%;background:var(--line)}.rounds i.on{background:var(--sun)}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:inset 0 0 0 1px var(--line);margin-top:22px}
+.mood{display:flex;align-items:center;gap:10px;font-weight:700}.mood .d{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}
+.note{margin:8px 0 0;white-space:pre-wrap}.small{font-size:14px;color:var(--soft);margin:6px 0 0}
+</style>
+<main id="view" aria-live="polite"></main>
+
+<style>
+.seg{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.seg .tabs{padding:0;justify-content:flex-start}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mhead strong{font:500 26px/1.1 "Cormorant Garamond",serif}
+.arrow{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-size:20px}
+.arrow[disabled]{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.wd{font-size:13px;color:var(--soft);padding-bottom:4px}
+.cell{aspect-ratio:1;border:0;border-radius:50%;background:none;display:grid;place-items:center;position:relative;font-size:13px;color:var(--soft);padding:0;cursor:default}
+.cell.has{background:var(--c);color:#3a2c3c;font-weight:700;cursor:pointer;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.cell.today{outline:1.5px dashed var(--sun);outline-offset:2px}
+.cell.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--plum)}
+.bars{margin-top:8px}.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:15px;margin:7px 0}
+.bar .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar .t b{display:block;height:100%;border-radius:5px;background:var(--c)}
+.bar span:last-child{text-align:right;color:var(--soft)}
+.wk{list-style:none;padding:0;margin:0}.wk li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.wk .day{color:var(--soft);font-size:15px;line-height:1.3}.wk .day b{display:block;color:var(--ink);font-size:17px}
+.empty{color:var(--soft);font-style:italic}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center;justify-content:center}
+</style>
+
+<script>
+{
+const NAME = 'Heather';
+// Notes from the family. Each one shows up in place of the quote on some mornings (about one in four).
+// Add lines like: {text:'Love you to the moon, Mimi!', from:'Briar'},
+const FAMILY = [];
+
+const QUOTES = [
+ ["Morning is when I am awake and there is a dawn in me.", "Henry David Thoreau"],
+ ["Adopt the pace of nature: her secret is patience.", "Ralph Waldo Emerson"],
+ ["Write it on your heart that every day is the best day in the year.", "Ralph Waldo Emerson"],
+ ["Nothing can bring you peace but yourself.", "Ralph Waldo Emerson"],
+ ["Very little is needed to make a happy life; it is all within yourself, in your way of thinking.", "Marcus Aurelius"],
+ ["Dwell on the beauty of life. Watch the stars, and see yourself running with them.", "Marcus Aurelius"],
+ ["Begin at once to live, and count each separate day as a separate life.", "Seneca"],
+ ["The sun is new each day.", "Heraclitus"],
+ ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson"],
+ ["The soul should always stand ajar, ready to welcome the ecstatic experience.", "Emily Dickinson"],
+ ["All shall be well, and all shall be well, and all manner of thing shall be well.", "Julian of Norwich"],
+ ["Yoga is the stilling of the fluctuations of the mind.", "Patanjali"],
+ ["Faith is the bird that feels the light and sings when the dawn is still dark.", "Rabindranath Tagore"],
+ ["Let your life lightly dance on the edges of Time like dew on the tip of a leaf.", "Rabindranath Tagore"],
+ ["The butterfly counts not months but moments, and has time enough.", "Rabindranath Tagore"],
+ ["Clouds come floating into my life, no longer to carry rain or usher storm, but to add color to my sunset sky.", "Rabindranath Tagore"],
+ ["Rest is not idleness.", "John Lubbock"],
+ ["The best way out is always through.", "Robert Frost"],
+ ["Light tomorrow with today!", "Elizabeth Barrett Browning"],
+ ["Happiness depends upon ourselves.", "Aristotle"],
+ ["Let us be grateful to the people who make us happy; they are the charming gardeners who make our souls blossom.", "Marcel Proust"],
+ ["Rest and be thankful.", "William Wordsworth"],
+ ["One touch of nature makes the whole world kin.", "William Shakespeare"],
+ ["Little by little, one travels far.", "Spanish proverb"],
+ ["Be kind, for everyone you meet is fighting a hard battle.", "Ian Maclaren"],
+ ["Paradise is where I am.", "Voltaire"],
+ ["Bloom where you are planted.", "Saint Francis de Sales"],
+ ["Every morning was a cheerful invitation to make my life of equal simplicity, and I may say innocence, with Nature herself.", "Henry David Thoreau"],
+ ["Do not lower your goals to the level of your abilities. Instead, raise your abilities to the height of your goals.", "Swami Vivekananda"],
+ ["Arise, awake, and stop not till the goal is reached.", "Swami Vivekananda"],
+ ["You have to grow from the inside out. None can teach you, none can make you spiritual. There is no other teacher but your own soul.", "Swami Vivekananda"],
+ ["Take up one idea. Make that one idea your life.", "Swami Vivekananda"],
+ ["Live quietly in the moment and see the beauty of all before you. The future will take care of itself.", "Paramahansa Yogananda"],
+ ["Be as simple as you can be; you will be astonished to see how uncomplicated and happy your life can become.", "Paramahansa Yogananda"],
+ ["Kindness is the light that dissolves all walls between souls, families, and nations.", "Paramahansa Yogananda"],
+ ["Yoga teaches us to cure what need not be endured and endure what cannot be cured.", "B.K.S. Iyengar"],
+ ["The body is my temple, and asanas are my prayers.", "B.K.S. Iyengar"],
+ ["Happiness is when what you think, what you say, and what you do are in harmony.", "Mahatma Gandhi"],
+ ["Where there is love there is life.", "Mahatma Gandhi"],
+ ["What you seek is seeking you.", "Rumi"],
+ ["A journey of a thousand miles begins with a single step.", "Lao Tzu"],
+ ["When I let go of what I am, I become what I might be.", "Lao Tzu"],
+ ["It does not matter how slowly you go as long as you do not stop.", "Confucius"],
+ ["Smile, breathe, and go slowly.", "Thich Nhat Hanh"],
+ ["Be kind whenever possible. It is always possible.", "Dalai Lama"],
+ ["Peace begins with a smile.", "Mother Teresa"],
+ ["Try to be a rainbow in someone’s cloud.", "Maya Angelou"],
+ ["Keep your face to the sunshine and you cannot see a shadow.", "Helen Keller"],
+ ["How wonderful it is that nobody need wait a single moment before starting to improve the world.", "Anne Frank"],
+ ["Courage doesn’t always roar. Sometimes courage is the quiet voice at the end of the day saying, “I will try again tomorrow.”", "Mary Anne Radmacher"],
+ ["We’re all just walking each other home.", "Ram Dass"],
+ ["Nothing is impossible. The word itself says “I’m possible.”", "Audrey Hepburn"],
+ ["The earth laughs in flowers.", "Ralph Waldo Emerson"],
+ ["Finish each day and be done with it. You have done what you could.", "Ralph Waldo Emerson"],
+ ["With the past, I have nothing to do; nor with the future. I live now.", "Ralph Waldo Emerson"],
+ ["What lies behind us and what lies before us are tiny matters compared to what lies within us.", "Henry Stanley Haskins"],
+ ["Go confidently in the direction of your dreams. Live the life you have imagined.", "Henry David Thoreau"],
+ ["Heaven is under our feet as well as over our heads.", "Henry David Thoreau"],
+ ["Live in each season as it passes; breathe the air, drink the drink, taste the fruit.", "Henry David Thoreau"],
+ ["The happiness of your life depends upon the quality of your thoughts.", "Marcus Aurelius"],
+ ["You have power over your mind, not outside events. Realize this, and you will find strength.", "Marcus Aurelius"],
+ ["Waste no more time arguing about what a good person should be. Be one.", "Marcus Aurelius"],
+ ["Accept the things to which fate binds you, and love the people with whom fate brings you together.", "Marcus Aurelius"],
+ ["As long as you live, keep learning how to live.", "Seneca"],
+ ["Wherever there is a human being, there is an opportunity for a kindness.", "Seneca"],
+ ["It’s not what happens to you, but how you react to it that matters.", "Epictetus"],
+ ["Wealth consists not in having great possessions, but in having few wants.", "Epictetus"],
+ ["No great thing is created suddenly.", "Epictetus"],
+ ["Nature does not hurry, yet everything is accomplished.", "Lao Tzu"],
+ ["Being deeply loved by someone gives you strength, while loving someone deeply gives you courage.", "Lao Tzu"],
+ ["Knowing others is intelligence; knowing yourself is true wisdom.", "Lao Tzu"],
+ ["Silence is a source of great strength.", "Lao Tzu"],
+ ["Do the difficult things while they are easy and do the great things while they are small.", "Lao Tzu"],
+ ["Care about what other people think and you will always be their prisoner.", "Lao Tzu"],
+ ["Everything has beauty, but not everyone sees it.", "Confucius"],
+ ["Wherever you go, go with all your heart.", "Confucius"],
+ ["Our greatest glory is not in never falling, but in rising every time we fall.", "Confucius"],
+ ["Peace comes from within. Do not seek it without.", "Buddha"],
+ ["Three things cannot be long hidden: the sun, the moon, and the truth.", "Buddha"],
+ ["Every morning we are born again. What we do today is what matters most.", "Buddha"],
+ ["Thousands of candles can be lit from a single candle, and the life of the candle will not be shortened. Happiness never decreases by being shared.", "Buddha"],
+ ["In the end, just three things matter: how well we have lived, how well we have loved, how well we have learned to let go.", "Jack Kornfield"],
+ ["Let yourself be silently drawn by the strange pull of what you really love. It will not lead you astray.", "Rumi"],
+ ["Yesterday I was clever, so I wanted to change the world. Today I am wise, so I am changing myself.", "Rumi"],
+ ["The wound is the place where the Light enters you.", "Rumi"],
+ ["Raise your words, not your voice. It is rain that grows flowers, not thunder.", "Rumi"],
+ ["Be like a tree and let the dead leaves drop.", "Rumi"],
+ ["Live life as if everything is rigged in your favor.", "Rumi"],
+ ["You can’t cross the sea merely by standing and staring at the water.", "Rabindranath Tagore"],
+ ["Love does not claim possession, but gives freedom.", "Rabindranath Tagore"],
+ ["I slept and dreamt that life was joy. I awoke and saw that life was service. I acted and behold, service was joy.", "Rabindranath Tagore"],
+ ["Let me not pray to be sheltered from dangers, but to be fearless in facing them.", "Rabindranath Tagore"],
+ ["Trust love even if it brings sorrow.", "Rabindranath Tagore"],
+ ["All the powers in the universe are already ours.", "Swami Vivekananda"],
+ ["Talk to yourself once in a day, otherwise you may miss meeting an excellent person in this world.", "Swami Vivekananda"],
+ ["The world is the great gymnasium where we come to make ourselves strong.", "Swami Vivekananda"],
+ ["Be not afraid of anything. You will do marvellous work.", "Swami Vivekananda"],
+ ["The season of failure is the best time for sowing the seeds of success.", "Paramahansa Yogananda"],
+ ["Forget the past, for it is gone from your domain. Forget the future, for it is beyond your reach. Control the present.", "Paramahansa Yogananda"],
+ ["You must not let your life run in the ordinary way; do something that nobody else has done.", "Paramahansa Yogananda"],
+ ["Health is a state of complete harmony of the body, mind and spirit.", "B.K.S. Iyengar"],
+ ["Yoga allows you to rediscover a sense of wholeness in your life.", "B.K.S. Iyengar"],
+ ["Change is not something that we should fear. Rather, it is something that we should welcome.", "B.K.S. Iyengar"],
+ ["It is through your body that you realize you are a spark of divinity.", "B.K.S. Iyengar"],
+ ["The rhythm of the body, the melody of the mind, and the harmony of the soul create the symphony of life.", "B.K.S. Iyengar"],
+ ["Yoga is the journey of the self, through the self, to the self.", "The Bhagavad Gita"],
+ ["It is better to live your own destiny imperfectly than to live an imitation of somebody else’s life with perfection.", "The Bhagavad Gita"],
+ ["When you are inspired by some great purpose, all your thoughts break their bounds.", "Patanjali"],
+ ["All life is yoga.", "Sri Aurobindo"],
+ ["Happiness is your nature. It is not wrong to desire it.", "Ramana Maharshi"],
+ ["As long as I live, so long do I learn.", "Ramakrishna"],
+ ["Keep up and you will be kept up.", "Yogi Bhajan"],
+ ["The best way to find yourself is to lose yourself in the service of others.", "Mahatma Gandhi"],
+ ["In a gentle way, you can shake the world.", "Mahatma Gandhi"],
+ ["The weak can never forgive. Forgiveness is the attribute of the strong.", "Mahatma Gandhi"],
+ ["Strength does not come from physical capacity. It comes from an indomitable will.", "Mahatma Gandhi"],
+ ["Live simply so that others may simply live.", "Elizabeth Ann Seton"],
+ ["Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", "Thich Nhat Hanh"],
+ ["Walk as if you are kissing the Earth with your feet.", "Thich Nhat Hanh"],
+ ["Because you are alive, everything is possible.", "Thich Nhat Hanh"],
+ ["Waking up this morning, I smile. Twenty-four brand new hours are before me.", "Thich Nhat Hanh"],
+ ["The present moment is filled with joy and happiness. If you are attentive, you will see it.", "Thich Nhat Hanh"],
+ ["Happiness is not something ready made. It comes from your own actions.", "Dalai Lama"],
+ ["If you want others to be happy, practice compassion. If you want to be happy, practice compassion.", "Dalai Lama"],
+ ["Love and compassion are necessities, not luxuries.", "Dalai Lama"],
+ ["Not all of us can do great things. But we can do small things with great love.", "Mother Teresa"],
+ ["Kind words can be short and easy to speak, but their echoes are truly endless.", "Mother Teresa"],
+ ["Let us always meet each other with a smile, for the smile is the beginning of love.", "Mother Teresa"],
+ ["You are the sky. Everything else — it’s just the weather.", "Pema Chödrön"],
+ ["You can’t stop the waves, but you can learn to surf.", "Jon Kabat-Zinn"],
+ ["The quieter you become, the more you can hear.", "Ram Dass"],
+ ["Realize deeply that the present moment is all you have.", "Eckhart Tolle"],
+ ["Mindfulness isn’t difficult. We just need to remember to do it.", "Sharon Salzberg"],
+ ["In the beginner’s mind there are many possibilities, but in the expert’s there are few.", "Shunryu Suzuki"],
+ ["This is the real secret of life — to be completely engaged with what you are doing in the here and now.", "Alan Watts"],
+ ["Before enlightenment, chop wood, carry water. After enlightenment, chop wood, carry water.", "Zen proverb"],
+ ["Fall seven times, stand up eight.", "Japanese proverb"],
+ ["The best time to plant a tree was twenty years ago. The second best time is now.", "Chinese proverb"],
+ ["If you want to go fast, go alone. If you want to go far, go together.", "African proverb"],
+ ["This too shall pass.", "Persian adage"],
+ ["May the road rise up to meet you. May the wind be always at your back.", "Irish blessing"],
+ ["To every thing there is a season, and a time to every purpose under the heaven.", "Ecclesiastes 3:1"],
+ ["A merry heart doeth good like a medicine.", "Proverbs 17:22"],
+ ["Let nothing disturb you, let nothing frighten you; all things pass away.", "Teresa of Ávila"],
+ ["Start by doing what’s necessary; then do what’s possible; and suddenly you are doing the impossible.", "Saint Francis of Assisi"],
+ ["Where there is hatred, let me sow love.", "Saint Francis of Assisi"],
+ ["Nothing can dim the light which shines from within.", "Maya Angelou"],
+ ["We delight in the beauty of the butterfly, but rarely admit the changes it has gone through to achieve that beauty.", "Maya Angelou"],
+ ["Do the best you can until you know better. Then when you know better, do better.", "Maya Angelou"],
+ ["You may not control all the events that happen to you, but you can decide not to be reduced by them.", "Maya Angelou"],
+ ["My mission in life is not merely to survive, but to thrive; and to do so with some passion, some compassion, some humor, and some style.", "Maya Angelou"],
+ ["The best and most beautiful things in the world cannot be seen or even touched — they must be felt with the heart.", "Helen Keller"],
+ ["Alone we can do so little; together we can do so much.", "Helen Keller"],
+ ["Optimism is the faith that leads to achievement.", "Helen Keller"],
+ ["Life is either a daring adventure or nothing at all.", "Helen Keller"],
+ ["To plant a garden is to believe in tomorrow.", "Audrey Hepburn"],
+ ["For beautiful eyes, look for the good in others.", "Sam Levenson"],
+ ["With the new day comes new strength and new thoughts.", "Eleanor Roosevelt"],
+ ["The future belongs to those who believe in the beauty of their dreams.", "Eleanor Roosevelt"],
+ ["You must do the thing you think you cannot do.", "Eleanor Roosevelt"],
+ ["Think of all the beauty still left around you and be happy.", "Anne Frank"],
+ ["Whoever is happy will make others happy too.", "Anne Frank"],
+ ["At times, our own light goes out and is rekindled by a spark from another person.", "Albert Schweitzer"],
+ ["Forget not that the earth delights to feel your bare feet and the winds long to play with your hair.", "Kahlil Gibran"],
+ ["Out of suffering have emerged the strongest souls.", "Kahlil Gibran"],
+ ["Generosity is giving more than you can, and pride is taking less than you need.", "Kahlil Gibran"],
+ ["Tenderness and kindness are not signs of weakness and despair, but manifestations of strength and resolution.", "Kahlil Gibran"],
+ ["In every walk with nature one receives far more than he seeks.", "John Muir"],
+ ["Those who contemplate the beauty of the earth find reserves of strength that will endure as long as life lasts.", "Rachel Carson"],
+ ["If you change the way you look at things, the things you look at change.", "Wayne Dyer"],
+ ["Every thought we think is creating our future.", "Louise Hay"],
+ ["Follow your bliss and the universe will open doors where there were only walls.", "Joseph Campbell"],
+ ["When we are no longer able to change a situation, we are challenged to change ourselves.", "Viktor Frankl"],
+ ["Look deep into nature, and then you will understand everything better.", "Albert Einstein"],
+ ["Life is like riding a bicycle. To keep your balance, you must keep moving.", "Albert Einstein"],
+ ["It always seems impossible until it’s done.", "Nelson Mandela"],
+ ["Faith is taking the first step even when you don’t see the whole staircase.", "Martin Luther King Jr."],
+ ["Darkness cannot drive out darkness; only light can do that. Hate cannot drive out hate; only love can do that.", "Martin Luther King Jr."],
+ ["If you want to be happy, be.", "Leo Tolstoy"],
+ ["Even the darkest night will end and the sun will rise.", "Victor Hugo"],
+ ["Be like the bird that, pausing in her flight awhile on boughs too slight, feels them give way beneath her, and sings, knowing she hath wings.", "Victor Hugo"],
+ ["Nothing is worth more than this day.", "Johann Wolfgang von Goethe"],
+ ["Act as if what you do makes a difference. It does.", "William James"],
+ ["Life shrinks or expands in proportion to one’s courage.", "Anaïs Nin"],
+ ["Be patient toward all that is unsolved in your heart.", "Rainer Maria Rilke"],
+ ["Let everything happen to you: beauty and terror. Just keep going. No feeling is final.", "Rainer Maria Rilke"],
+ ["There are always flowers for those who want to see them.", "Henri Matisse"],
+ ["Great things are done by a series of small things brought together.", "Vincent van Gogh"],
+ ["If you truly love nature, you will find beauty everywhere.", "Vincent van Gogh"],
+ ["Simplicity is the ultimate sophistication.", "Leonardo da Vinci"],
+ ["Walking is man’s best medicine.", "Hippocrates"],
+ ["Be patient and tough; someday this pain will be useful to you.", "Ovid"],
+ ["They can because they think they can.", "Virgil"],
+ ["What we achieve inwardly will change outer reality.", "Plutarch"],
+ ["Well done is better than well said.", "Benjamin Franklin"],
+ ["Folks are usually about as happy as they make their minds up to be.", "Abraham Lincoln"],
+ ["Whatever you are, be a good one.", "Abraham Lincoln"],
+ ["Simplicity is the keynote of all true elegance.", "Coco Chanel"],
+ ["Nobody sees a flower, really. It is so small it takes time — we haven’t time — and to see takes time, like to have a friend takes time.", "Georgia O’Keeffe"],
+ ["What sunshine is to flowers, smiles are to humanity.", "Joseph Addison"],
+ ["To see a world in a grain of sand and a heaven in a wild flower.", "William Blake"],
+ ["Come forth into the light of things, let Nature be your teacher.", "William Wordsworth"],
+ ["A thing of beauty is a joy for ever.", "John Keats"],
+ ["There is nothing either good or bad, but thinking makes it so.", "William Shakespeare"],
+ ["Our doubts are traitors, and make us lose the good we oft might win by fearing to attempt.", "William Shakespeare"],
+ ["Don’t judge each day by the harvest you reap but by the seeds that you plant.", "Robert Louis Stevenson"],
+ ["Kindness is the language which the deaf can hear and the blind can see.", "Mark Twain"],
+ ["The secret of getting ahead is getting started.", "Mark Twain"],
+ ["In the midst of winter, I found there was, within me, an invincible summer.", "Albert Camus"],
+ ["It is only with the heart that one can see rightly; what is essential is invisible to the eye.", "Antoine de Saint-Exupéry"],
+ ["Within you there is a stillness and a sanctuary to which you can retreat at any time and be yourself.", "Hermann Hesse"],
+ ["Whether you think you can, or you think you can’t — you’re right.", "Henry Ford"],
+ ["Who looks outside, dreams; who looks inside, awakes.", "Carl Jung"],
+ ["I am not what happened to me, I am what I choose to become.", "Carl Jung"],
+ ["Worry does not empty tomorrow of its sorrow. It empties today of its strength.", "Corrie ten Boom"],
+ ["Do your little bit of good where you are; it’s those little bits of good put together that overwhelm the world.", "Desmond Tutu"],
+ ["What you do makes a difference, and you have to decide what kind of difference you want to make.", "Jane Goodall"],
+ ["Isn’t it nice to think that tomorrow is a new day with no mistakes in it yet?", "L.M. Montgomery"],
+ ["I’m not afraid of storms, for I’m learning how to sail my ship.", "Louisa May Alcott"],
+ ["There is no charm equal to tenderness of heart.", "Jane Austen"],
+ ["It is never too late to be what you might have been.", "George Eliot"],
+ ["No one is useless in this world who lightens the burdens of another.", "Charles Dickens"],
+ ["I exist as I am, that is enough.", "Walt Whitman"],
+ ["Forever is composed of nows.", "Emily Dickinson"],
+ ["I dwell in possibility.", "Emily Dickinson"],
+ ["If you want the rainbow, you gotta put up with the rain.", "Dolly Parton"],
+ ["Love is what we were born with. Fear is what we learned here.", "Marianne Williamson"],
+ ["Often when you think you’re at the end of something, you’re at the beginning of something else.", "Fred Rogers"],
+ ["There’s no person in the whole world like you, and I like you just the way you are.", "Fred Rogers"],
+ ["People are like stained-glass windows. They sparkle and shine when the sun is out, but when the darkness sets in, their true beauty is revealed only if there is a light from within.", "Elisabeth Kübler-Ross"],
+ ["To love oneself is the beginning of a lifelong romance.", "Oscar Wilde"]
+];
+// Fixed shuffle: every quote appears once before any repeats (one per day, ~231 days)
+const QORDER = (()=>{ const o=QUOTES.map((_,i)=>i); let x=20261225; for(let i=o.length-1;i>0;i--){ x=(x*1103515245+12345)%2147483648; const j=x%(i+1); [o[i],o[j]]=[o[j],o[i]]; } return o; })();
+const AFF = [
+ 'I can begin again, as many times as I need.','My breath is always here to come home to.','I move through today with patience and grace.',
+ 'There is enough time for what matters.','I am allowed to rest.','I meet myself with the same kindness I give others.',
+ 'My body carries me well, and I thank it.','Small, gentle steps are still steps.','I let go of what I can’t hold today.',
+ 'Calm is a place I can always return to.','The love I give comes back to me.','I am exactly where I need to be this morning.',
+ 'My presence is a gift to the people I love.','I soften my shoulders and let my breath slow.','Today I will notice something beautiful.',
+ 'I trust the way my day will unfold.','I don’t have to do it all to be enough.','My heart is open and steady.',
+ 'I choose peace over hurry.','I am grateful for this body, this breath, this morning.','I can hold joy and tiredness at the same time.',
+ 'I am a calm place for others to land.','Each breath is a fresh start.','I give myself permission to go slowly.'
+];
+const PROMPTS = [
+ 'What would make today feel full?','What are you grateful for this morning?','What’s on your heart right now?',
+ 'Who would you like to be gentle with today?','What does your body need today?','What’s one small thing you’re looking forward to?',
+ 'What can you let go of today?','Where did you feel peace yesterday?','What made you smile recently?',
+ 'How do you want to feel tonight?','Who are you thinking about this morning?','What’s one kind thing you can do for yourself today?',
+ 'What do you notice outside your window?','What would you like to carry with you today?'
+];
+const MOODS = [
+ ['calm','Calm','#8fbab5'],['bright','Bright','#f2b75e'],['grateful','Grateful','#ea9b9e'],['tender','Tender','#b9a3d8'],
+ ['tired','Tired','#a3b0c2'],['restless','Restless','#df9066'],['heavy','Heavy','#7c8496']
+];
+const M = Object.fromEntries(MOODS.map(m=>[m[0],{label:m[1],c:m[2]}]));
+
+const KEY = 'morning-light-v1';
+let store = {entries:{}};
+try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.entries) store = s; }catch(e){}
+var instEv=null;
+function mlInstalled(){return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}
+function vInstall(){if(mlInstalled())return'';const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return`<details id="instD"><summary>Add Morning Light to your home screen</summary><p class="small">${ios?'In Safari, tap the Share button, then Add to Home Screen. Morning Light will open like an app, even without a signal.':'Open your browser menu and tap Install app or Add to Home screen. Morning Light will open like an app, even without a signal.'}</p><div class="row" style="margin-top:12px"><button class="btn ghost" id="instB"${instEv?'':' hidden'}>Add to home screen</button></div></details>`}
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+
+const esc = s=>String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n=>String(n).padStart(2,'0');
+const keyOf = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey = k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const dayNum = d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const fmt = (d,o)=>d.toLocaleDateString(undefined,o);
+
+const now = new Date(), TODAY = keyOf(now), N = dayNum(now);
+function thought(){
+  if(FAMILY.length && N % 4 === 0){ const f = FAMILY[Math.floor(N/4) % FAMILY.length]; return {t:f.text, a:'with love, from '+f.from, fam:true}; }
+  const q = QUOTES[QORDER[N % QUOTES.length]]; return {t:q[0], a:q[1]};
+}
+const affirm = AFF[(N*7) % AFF.length];
+const prompt = PROMPTS[(N*3) % PROMPTS.length];
+const greet = ()=>{ const h=new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':'Good evening'; };
+
+let tab = 'today';
+let step = store.entries[TODAY] ? 'done' : 0;
+let draft = {mood:null, note:''};
+let lb = {mode:'month', month:new Date(now.getFullYear(), now.getMonth(), 1), sel:TODAY};
+let bt = null;
+
+const view = document.getElementById('view');
+const rise = document.getElementById('rise');
+const core = document.getElementById('core');
+const SUNY = {0:68, 1:42, 2:-170, 3:22, 4:8, done:-8, back:-8};
+
+const prog = n=>`<div class="prog" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+const back = to=>`<button class="btn ghost" data-act="go" data-to="${to}" aria-label="Back">‹ Back</button>`;
+const moodLine = e=>{ const m=M[e.mood]; return m?`<div class="mood" style="--c:${m.c}"><span class="d"></span>${m.label}</div>`:''; };
+
+function todayHTML(){
+  const th = thought();
+  const nav = (to,right)=>`<div class="nav"><div>${to===null?'<span></span>':back(to)}${right}</div></div>`;
+  if(step===0) return `<section class="step fill welcome">
+    <p class="eyebrow">${esc(fmt(now,{weekday:'long',month:'long',day:'numeric'}))}</p>
+    <h1>${greet()}, ${esc(NAME)}.</h1>
+    <p>A quiet moment before the day begins.</p>
+    <button class="btn" data-act="go" data-to="1">Begin my morning</button>
+    <p class="small">Takes about two minutes.</p></section>`;
+  if(step===1) return `<section class="step fill">${prog(1)}
+    <p class="eyebrow">${th.fam?'A note for you today':'Today’s thought'}</p>
+    <p class="quote">“${esc(th.t)}”</p><p class="by">${esc(th.a)}</p></section>
+    ${nav(0,'<button class="btn" data-act="go" data-to="2">Next</button>')}`;
+  if(step===2) return `<section class="step fill breath">${prog(2)}
+    <p class="eyebrow">Three slow breaths, together with the sun</p>
+    <div class="bsun" aria-hidden="true"><svg viewBox="0 0 200 200"><g id="bcore"><circle cx="100" cy="100" r="98" fill="url(#glow)"/><circle cx="100" cy="100" r="44" fill="url(#ball)"/></g></svg></div>
+    <p class="lab" id="blab">Settle in…</p>
+    <div class="rounds" id="rounds"><i></i><i></i><i></i></div></section>
+    ${nav(1,'<button class="btn ghost" id="bnext" data-act="go" data-to="3">Skip</button>')}`;
+  if(step===3) return `<section class="step fill">${prog(3)}
+    <h2>How are you arriving this morning?</h2>
+    <div class="chips" role="group" aria-label="How you feel">${MOODS.map(([k,l,c])=>`<button class="chip" style="--c:${c}" data-act="mood" data-m="${k}" aria-pressed="${draft.mood===k}"><span class="d"></span>${l}</button>`).join('')}</div></section>
+    ${nav(2,`<button class="btn" data-act="go" data-to="4" ${draft.mood?'':'disabled'}>Next</button>`)}`;
+  if(step===4) return `<section class="step fill">${prog(4)}
+    <h2>${esc(prompt)}</h2>
+    <label for="note" class="small" style="display:block;margin:0 0 8px">A sentence or two is plenty.</label>
+    <textarea id="note" placeholder="Write freely…">${esc(draft.note)}</textarea>
+    <button class="link" data-act="save" data-skip="1" style="margin-top:6px">Skip writing today</button></section>
+    ${nav(3,'<button class="btn" data-act="save">Save my morning</button>')}`;
+  const e = store.entries[TODAY] || {};
+  return `<section class="step fill">
+    <p class="eyebrow">Today’s affirmation</p>
+    <p class="quote">${esc(affirm)}</p>
+    <div class="card">${moodLine(e)}${e.note?`<p class="note">${esc(e.note)}</p>`:''}<p class="small">${esc(e.prompt||'')}</p></div>
+    <p style="margin-top:22px">Have a gentle day, ${esc(NAME)}.</p>
+    <div class="row"><button class="btn ghost" data-act="tab" data-t="back">Look back</button><button class="link" data-act="edit">Change today’s check-in</button></div></section>`;
+}
+
+function summary(keys){
+  const es = keys.map(k=>store.entries[k]).filter(e=>e && M[e.mood]);
+  if(!es.length) return '';
+  const cnt = {}; es.forEach(e=>cnt[e.mood]=(cnt[e.mood]||0)+1);
+  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const max = top[0][1];
+  return `<div class="card"><p style="margin:0 0 4px"><b>${es.length}</b> ${es.length===1?'morning':'mornings'} · most often <b>${M[top[0][0]].label.toLowerCase()}</b></p>
+    <div class="bars">${top.map(([k,n])=>`<div class="bar" style="--c:${M[k].c}"><span>${M[k].label}</span><span class="t"><b style="width:${n/max*100}%"></b></span><span>${n}</span></div>`).join('')}</div></div>`;
+}
+
+function detail(k){
+  const e = store.entries[k]; if(!e) return '';
+  return `<div class="card"><p class="small" style="margin:0 0 6px">${esc(fmt(fromKey(k),{weekday:'long',month:'long',day:'numeric'}))}</p>${moodLine(e)}
+    ${e.prompt?`<p class="small">${esc(e.prompt)}</p>`:''}${e.note?`<p class="note">${esc(e.note)}</p>`:''}</div>`;
+}
+
+function backHTML(){
+  const segs = `<div class="seg"><div class="tabs" role="group" aria-label="Range">${['week','month'].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${lb.mode===m}">${m==='week'?'This week':'By month'}</button>`).join('')}</div></div>`;
+  const any = Object.keys(store.entries).length;
+  let body;
+  if(lb.mode==='week'){
+    const keys = []; for(let i=0;i<7;i++){ const d=new Date(now); d.setDate(d.getDate()-i); keys.push(keyOf(d)); }
+    body = `<ul class="wk">${keys.map(k=>{ const e=store.entries[k], d=fromKey(k);
+      return `<li><span class="day"><b>${esc(fmt(d,{weekday:'short'}))}</b>${esc(fmt(d,{month:'short',day:'numeric'}))}</span>
+      <span>${e?moodLine(e)+(e.note?`<p class="note" style="margin-top:4px">${esc(e.note)}</p>`:''):'<span class="empty">A quiet day</span>'}</span></li>`; }).join('')}</ul>${summary(keys)}`;
+  } else {
+    const y=lb.month.getFullYear(), m=lb.month.getMonth(), off=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+    const keys=[]; let cells='';
+    for(let i=0;i<off;i++) cells+='<span></span>';
+    for(let d=1; d<=days; d++){ const k=`${y}-${pad(m+1)}-${pad(d)}`; keys.push(k); const e=store.entries[k], mo=e&&M[e.mood];
+      cells += `<button class="cell${mo?' has':''}${k===TODAY?' today':''}${k===lb.sel&&mo?' sel':''}" ${mo?`style="--c:${mo.c}" data-act="pick" data-k="${k}" aria-label="${esc(fmt(fromKey(k),{month:'long',day:'numeric'}))}: ${mo.label}"`:'tabindex="-1" aria-hidden="true"'}>${d}</button>`; }
+    const isNow = y===now.getFullYear() && m===now.getMonth();
+    body = `<div class="mhead"><button class="arrow" data-act="mon" data-d="-1" aria-label="Previous month">‹</button>
+      <strong>${esc(fmt(lb.month,{month:'long',year:'numeric'}))}</strong>
+      <button class="arrow" data-act="mon" data-d="1" aria-label="Next month" ${isNow?'disabled':''}>›</button></div>
+      <div class="grid">${['S','M','T','W','T','F','S'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>
+      ${detail(lb.sel)}${summary(keys)}`;
+  }
+  return `<section class="step"><h1>Your mornings</h1>${any?'':'<p class="empty">Your mornings will gather here, one soft color at a time.</p>'}${segs}${body}
+    ${vInstall()}<details><summary>Keep a copy of your journal</summary>
+      <p class="small">Copy a backup and paste it into a note or an email to yourself. If you ever change phones, paste it back here to bring your mornings with you.</p>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="copy">Copy backup</button><span class="small" id="cmsg"></span></div>
+      <textarea id="restore" placeholder="Paste a backup here to restore it" style="margin-top:16px;min-height:90px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="restore">Restore</button><span class="small" id="rmsg"></span></div>
+    </details></section>`;
+}
+
+function breathe(){
+  let r=0, phase='in';
+  const bc=document.getElementById('bcore'), lab=document.getElementById('blab'), dots=[...document.querySelectorAll('#rounds i')];
+  const tick=()=>{
+    if(phase==='in'){ lab.textContent='Breathe in…'; bc.classList.add('in'); phase='out'; bt=setTimeout(tick,4000); }
+    else { lab.textContent='…and slowly let it go'; bc.classList.remove('in'); dots[r] && dots[r].classList.add('on'); r++; phase='in';
+      if(r>=3) bt=setTimeout(()=>{ lab.textContent='Beautiful.'; const bn=document.getElementById('bnext'); bn.textContent='Continue'; bn.classList.remove('ghost'); },6000);
+      else bt=setTimeout(tick,6000); }
+  };
+  bt=setTimeout(tick,2200);
+}
+
+function render(){
+  clearTimeout(bt); core.classList.remove('in');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.tab===tab));
+  document.body.dataset.step = tab==='today' ? step : 'back';
+  rise.style.transform = `translateY(${SUNY[tab==='back'?'back':step]}px)`;
+  view.innerHTML = tab==='today' ? todayHTML() : backHTML();
+  if(tab==='today' && step===2) breathe();
+  if(tab==='today' && step===4){ const t=document.getElementById('note'); t.addEventListener('input',()=>draft.note=t.value); }
+}
+
+document.querySelector('nav.tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; tab=b.dataset.tab; render(); });
+
+view.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act;
+  if(a==='go'){ step=+b.dataset.to; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else if(a==='mood'){ draft.mood=b.dataset.m; render(); }
+  else if(a==='save'){
+    const note = b.dataset.skip ? '' : (document.getElementById('note').value||'').trim();
+    store.entries[TODAY] = {mood:draft.mood, note, prompt, t:new Date().toISOString()};
+    save(); step='done'; lb.sel=TODAY; render(); window.scrollTo({top:0,behavior:'smooth'});
+  }
+  else if(a==='edit'){ const ex=store.entries[TODAY]||{}; draft={mood:ex.mood||null, note:ex.note||''}; step=3; render(); }
+  else if(a==='tab'){ tab=b.dataset.t; render(); }
+  else if(a==='mode'){ lb.mode=b.dataset.m; render(); }
+  else if(a==='mon'){ lb.month=new Date(lb.month.getFullYear(), lb.month.getMonth()+(+b.dataset.d), 1); render(); }
+  else if(a==='pick'){ lb.sel=b.dataset.k; render(); }
+  else if(a==='copy'){
+    const txt = JSON.stringify(store), msg=document.getElementById('cmsg');
+    try{ await navigator.clipboard.writeText(txt); msg.textContent='Copied. Paste it somewhere safe.'; }
+    catch(err){ const t=document.getElementById('restore'); t.value=txt; t.select(); msg.textContent='Copy the highlighted text below.'; }
+  }
+  else if(a==='restore'){
+    const msg=document.getElementById('rmsg');
+    try{ const d=JSON.parse(document.getElementById('restore').value); if(!d||!d.entries) throw 0;
+      Object.assign(store.entries, d.entries); save(); if(store.entries[TODAY]) step='done'; render();
+      document.getElementById('rmsg') && (document.getElementById('rmsg').textContent='Restored.');
+    }catch(err){ msg.textContent='That doesn’t look like a backup. Try copying it again.'; }
+  }
+});
+
+render();
+// If the app was left open overnight (common for home-screen apps), start fresh on the new day
+const fresh=()=>{ if(document.visibilityState==='visible' && keyOf(new Date())!==TODAY) location.reload(); };
+document.addEventListener('visibilitychange',fresh); addEventListener('focus',fresh); addEventListener('pageshow',fresh);
+setInterval(fresh,60000);
+
+/* ---------- installed app: home-screen help, offline ---------- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=document.getElementById('instB');if(b)b.hidden=false});
+document.addEventListener('click',e=>{if(!e.target.closest('#instB')||!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;const d=document.getElementById('instD');if(d)d.remove()})});
+addEventListener('appinstalled',()=>{instEv=null;const d=document.getElementById('instD');if(d)d.remove()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+// Morning Light: offline support.
+// Bump VERSION on every change so installed copies pick up the update.
+const VERSION = 'ml-v1';
+const FILES = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'fonts/cormorant-500.woff2',
+  'fonts/cormorant-500-italic.woff2',
+  'fonts/nunito-sans-400.woff2',
+  'fonts/nunito-sans-600.woff2',
+  'fonts/nunito-sans-700.woff2',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('ml-') && k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+
+  // The app page: try the network first so updates arrive, fall back to the saved copy offline.
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put('index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('index.html'))
+    );
+    return;
+  }
+
+  // Fonts and icons: saved copy first.
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+});
