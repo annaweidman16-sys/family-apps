@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bubble Report</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c060e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bubble Report">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* Fonts are bundled so the app looks right offline (SIL Open Font License, see fonts/) */
+@font-face{font-family:'Pirata One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pirata-one-400.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/nunito-400.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/nunito-600.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-700.woff2) format('woff2')}
+</style>
+<style>
+/* VOICE: girly gothic circus: sweet, a little spooky, all showbiz
+   IDEA: a surf report for bubbles, printed like a midnight circus bill
+   PICTURE: one big iridescent bubble on a sparkly night sky, growing with the score
+   COLOUR+TYPE: near-black plum night, tent pink, rose, old gold; Pirata One for titles, Nunito for everything else
+   LAYOUT: phone app: tent header, factors, hour strip, week; bottom tab bar */
+:root{color-scheme:dark;--bg:#140b16;--ink:#f8e9f1;--mut:#c4a3ba;--card:#22132a;--line:#3d2443;--sky:#0c060e;--poppy:#e0457b;--gold:#e8c07a;--pink:#f7a8c8;--plum:#4a1238}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle at 20% 0,#2a1030 0,transparent 40%),var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:'Pirata One',Georgia,serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:.01em}
+h2{font-size:28px;margin:0 0 12px;color:var(--pink)}h3{font-size:22px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--poppy);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}.sec{padding:26px 0 4px}
+.mut{color:var(--mut)}.sm{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--poppy);color:#fff;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.danger{color:var(--poppy)}
+.card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.pick{border-color:var(--gold);background:linear-gradient(135deg,#3a1030,#22132a)}.pick .lbl{font:400 22px 'Pirata One',Georgia,serif;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;background:radial-gradient(ellipse at 50% 115%,#4a1238 0,transparent 62%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e8c07a'%3E%3Cpath d='M20 14l1.2 3.8L25 19l-3.8 1.2L20 24l-1.2-3.8L15 19l3.8-1.2z' opacity='.55'/%3E%3Ccircle cx='86' cy='40' r='1.3' opacity='.6'/%3E%3Ccircle cx='54' cy='96' r='1' opacity='.5'/%3E%3Cpath d='M100 86l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z' opacity='.45'/%3E%3C/g%3E%3C/svg%3E"),var(--sky);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 26px;overflow:hidden;border-bottom:2px solid var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand b{display:block;font:400 34px/1 'Pirata One',Georgia,serif;color:var(--pink)}
+.hi{font:400 26px/1.1 'Pirata One',Georgia,serif;color:var(--gold)}
+.chip{appearance:none;-webkit-appearance:none;background:rgba(247,168,200,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid rgba(232,192,122,.55);color:#fff;border-radius:999px;min-height:44px;padding:8px 38px 8px 16px;font-weight:700;max-width:60vw}
+.chip option{color:#161b40;background:#fff}
+.seg{display:inline-flex;background:rgba(247,168,200,.12);border-radius:999px;padding:4px;gap:4px;margin-top:14px}
+.seg button{border:0;background:none;color:#fff;min-height:40px;padding:6px 16px;border-radius:999px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--pink);color:#140b16}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
+.bub{width:100%;max-width:300px;aspect-ratio:1;justify-self:center}.bub svg{width:100%;height:100%;display:block;overflow:visible}
+.float{animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-7px)}}
+.when{font-size:15px;opacity:.85;margin-top:2px}.word{font:700 clamp(38px,9vw,52px)/1.05 Nunito,system-ui,sans-serif;margin-top:4px;color:var(--pink)}
+.best{display:inline-block;margin-top:12px;background:var(--gold);color:#140b16;border-radius:12px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.line{margin:12px 0 0;opacity:.92;max-width:36ch}
+.src{margin:16px 0 0;opacity:.75;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.src button{background:none;border:1px solid rgba(232,192,122,.5);color:var(--gold);border-radius:999px;min-height:36px;padding:4px 14px;font-weight:700;font-size:14px}
+.hero.slim{padding-bottom:22px}.hero.slim .line{max-width:46ch}
+.btn.light{background:var(--pink);color:#140b16}
+@media(max-width:600px){.hm{grid-template-columns:1fr}.bub{max-width:230px}.htxt{text-align:center}.line{margin-inline:auto}}
+</style>
+<main id="app"><header class="hero"><div class="wrap"><div class="brand">Poppy Vanitas<b>Bubble Report</b></div><p class="line">Checking the sky…</p></div></header></main>
+
+<style>
+.fr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.fr:last-child{border:0}.fr .k{font-weight:700}.fr .v{font:700 22px/1.1 Nunito,system-ui,sans-serif;white-space:nowrap}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;border-radius:9px}
+.hrs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.hr{flex:none;width:48px;text-align:center;font-size:13px;scroll-snap-align:start}.hr b{display:block;font:700 16px Nunito,system-ui,sans-serif}
+.hr .bar{height:100px;display:flex;align-items:flex-end;background:var(--card);border-radius:12px;padding:4px;margin:4px 0}
+.hr .bar i{display:block;width:100%;border-radius:9px}.hr.nt .bar{background:var(--sky);box-shadow:inset 0 0 0 1px var(--line)}.hr.nt{color:var(--mut)}.hr.past{opacity:.38}.hr.bw .bar{outline:2px solid var(--gold);outline-offset:-1px}
+.wk{display:grid;gap:8px}
+.wr{display:grid;grid-template-columns:56px 32px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px}
+.wr .d{font-weight:700;line-height:1.2}.sc{font:700 24px Nunito,system-ui,sans-serif}
+.dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 13%,transparent 15%),var(--c)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pick h3{margin:2px 0 4px}.pick p{margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--pink);color:#140b16;border-color:var(--pink)}
+.rcs{display:grid;gap:10px;margin-top:14px}
+.rc{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:18px;padding:16px;color:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line)}
+.tag.p{background:var(--poppy);color:#fff}.tag.m{background:var(--pink);color:#140b16}.tag.g{background:var(--gold);color:#140b16}
+.srw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srw .x{border:0;background:none;color:var(--mut);font-size:22px;min-width:44px;min-height:44px}
+.gold{color:var(--gold)}.pre{white-space:pre-line}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 16px;margin-bottom:8px}
+.sp .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sp .btn{min-height:40px;padding:6px 14px;font-size:14px}
+</style>
+
+<div class="sheet" id="sheet" aria-hidden="true"><div class="pan" role="dialog" aria-modal="true" id="pan"></div></div>
+<style>
+.sheet{position:fixed;inset:0;background:rgba(8,10,32,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.sheet.on{display:flex}
+.pan{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(4vw,18px) calc(26px + env(safe-area-inset-bottom))}
+.pan ul{padding-left:20px}.pan h3{margin-top:18px}
+.fl{display:block;font-weight:700;margin:14px 0 6px}
+.in{width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+textarea.in{resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}.ck input{width:22px;height:22px;accent-color:var(--poppy)}
+.stars button{background:none;border:0;font-size:32px;min-width:44px;min-height:44px;color:var(--line);padding:0}.stars button.on{color:var(--gold)}
+.tg h3{margin:22px 0 2px}.tr{padding:6px 0}
+.tr .lb{display:flex;justify-content:space-between;gap:12px;font-weight:700}.tr .lb span{color:var(--pink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--pink)}
+.prev{position:sticky;top:-22px;z-index:2;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:12px 0 4px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.res{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;min-height:48px;padding:10px 4px;color:var(--ink)}
+.msg{margin-top:12px;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;max-width:200px;background:none;border:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);font-weight:700;font-size:13px}
+nav button[aria-current=page]{color:var(--pink)}nav svg{width:26px;height:26px}
+</style>
+<nav aria-label="Sections">
+<button data-tab="forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="13" r="7"/><circle cx="18.5" cy="5.5" r="3"/><path d="M7 10.5a3.5 3.5 0 0 1 3-2"/></svg>Forecast</button>
+<button data-tab="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>Lab</button>
+<button data-tab="spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Spots</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+var instEv=null;
+function brInstalled(){return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}
+function vInstall(){if(brInstalled())return'';const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return`<section class="sec" id="instS"><h2>Add to home screen</h2><p>${ios?'In Safari, tap the Share button, then Add to Home Screen.':'Open your browser menu and tap Install app or Add to Home screen.'} The Bubble Report then opens like an app, and keeps your last forecast for when you have no signal.</p>${instEv?'<div class="row"><button class="btn" id="instB">Add to home screen</button></div>':''}</section>`}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('pv.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pv.'+k,JSON.stringify(v))}catch(e){}}};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const DEF={id:'rva',name:'Richmond',sub:'Virginia',lat:37.5407,lon:-77.436};
+const KEYS=['spots','active','wand','recipes','sessions','tab','lastBackup','tune'];
+const DEFT={giant:{hum:7,wind:7,temp:3,sky:3,humMin:45,humIdeal:80,windLo:2,windHi:6,gust:60,tLo:45,tHi:75,sun:true},small:{hum:7,wind:7,temp:3,sky:3,humMin:45,humIdeal:80,windLo:0,windHi:4,gust:60,tLo:45,tHi:75,sun:true}};
+const mergeT=o=>({giant:{...DEFT.giant,...((o&&o.giant)||{})},small:{...DEFT.small,...((o&&o.small)||{})}});
+const S={spots:LS.get('spots',null)||[DEF],active:LS.get('active','rva'),wand:LS.get('wand','giant'),recipes:LS.get('recipes',[]),sessions:LS.get('sessions',[]),tab:LS.get('tab','forecast'),lastBackup:LS.get('lastBackup',null),tune:mergeT(LS.get('tune',null))};
+const save=()=>KEYS.forEach(k=>LS.set(k,S[k]));
+let WX=null,SRC='',AT=0,labFilter='all',star=0,pending=null,tuneW='giant';
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const toD=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtH=h=>{const a=((h%24)+24)%24;return (a%12||12)+(a<12?'am':'pm')};
+const dayName=ds=>toD(ds).toLocaleDateString('en-US',{weekday:'short'});
+const niceDate=ds=>toD(ds).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const spot=()=>S.spots.find(s=>s.id===S.active)||S.spots[0];
+const word=s=>s>=9?'Glassy':s>=7?'Good':s>=5?'Fair':s>=3?'Choppy':'Pop City';
+const col=s=>s>=8?'#f7a8c8':s>=6?'#c9a0ff':s>=4?'#e8c07a':'#c2264b';
+const api=s=>`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation,precipitation_probability,cloud_cover,uv_index,is_day&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=2&forecast_days=7`;
+
+/* ---------- weather ---------- */
+function parse(d){
+  const h=d.hourly,hours=[];
+  for(let i=0;i<h.time.length;i++){const t=h.time[i];hours.push({date:t.slice(0,10),hr:+t.slice(11,13),temp:Math.round(h.temperature_2m[i]??50),rh:Math.round(h.relative_humidity_2m[i]??50),wind:Math.round(h.wind_speed_10m[i]??0),gust:Math.round(h.wind_gusts_10m[i]??0),precip:h.precipitation[i]??0,pop:h.precipitation_probability[i]??0,cloud:Math.round(h.cloud_cover[i]??0),uv:h.uv_index[i]??0,day:h.is_day[i]??1})}
+  const tm=x=>+x.slice(11,13)+(+x.slice(14,16))/60,sun={};
+  d.daily.time.forEach((t,i)=>sun[t]={rise:tm(d.daily.sunrise[i]),set:tm(d.daily.sunset[i])});
+  return {hours,sun};
+}
+function sample(){
+  let x=7;const rnd=()=>(x=(x*16807)%2147483647)/2147483647;
+  const H={time:[],temperature_2m:[],relative_humidity_2m:[],wind_speed_10m:[],wind_gusts_10m:[],precipitation:[],precipitation_probability:[],cloud_cover:[],uv_index:[],is_day:[]},D={time:[],sunrise:[],sunset:[]};
+  for(let d=-2;d<7;d++){
+    const ds=ymd(addD(new Date(),d));D.time.push(ds);D.sunrise.push(ds+'T07:15');D.sunset.push(ds+'T16:53');
+    const bt=47+7*Math.sin(d*1.3),bh=62+16*Math.sin(d*.9+1),bw=2+5*Math.abs(Math.sin(d*1.7)),bc=50+45*Math.sin(d*2.1);
+    for(let h=0;h<24;h++){
+      const t=bt+9*Math.sin((h-9)*Math.PI/12),w=Math.max(0,bw+3*Math.sin((h-8)*Math.PI/12)+rnd()*2),rain=d===3&&h>=10&&h<=15,day=h>=7&&h<=16;
+      H.time.push(`${ds}T${pad(h)}:00`);H.temperature_2m.push(t);H.relative_humidity_2m.push(Math.max(25,Math.min(98,bh-(t-bt)*2.2+rnd()*6)));
+      H.wind_speed_10m.push(w);H.wind_gusts_10m.push(w*1.7+2);H.precipitation.push(rain?.06:0);H.precipitation_probability.push(rain?80:Math.round(rnd()*20));
+      H.cloud_cover.push(Math.max(0,Math.min(100,bc+rnd()*25)));H.uv_index.push(day?Math.max(0,2.4*Math.sin((h-7)*Math.PI/10)):0);H.is_day.push(day?1:0);
+    }
+  }
+  return {hourly:H,daily:D};
+}
+function scoreHour(h,wand=S.wand,T=S.tune[wand]){
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),rh=h.rh,t=h.temp;
+  const hum=rh>=T.humIdeal?10:rh>=T.humMin?6+4*(rh-T.humMin)/Math.max(1,T.humIdeal-T.humMin):cl(6-5*(T.humMin-rh)/20,1,6);
+  const w=Math.max(h.wind,h.gust*T.gust/100);
+  const wind=w<T.windLo?10-3*(T.windLo-w)/T.windLo:w<=T.windHi?10:cl(10-(w-T.windHi)*.75,1,10);
+  const temp=t<T.tLo?cl(10-(T.tLo-t)*.25,4,10):t<=T.tHi?10:cl(10-(t-T.tHi)*.3,1,10);
+  const sky=!h.day?8:!T.sun?9:h.cloud>=70?10:h.cloud>=30?8:(h.uv>6?4:7);
+  const ws=T.hum+T.wind+T.temp+T.sky?[T.hum,T.wind,T.temp,T.sky]:[1,1,1,1],W=ws[0]+ws[1]+ws[2]+ws[3];
+  let s=(hum*ws[0]+wind*ws[1]+temp*ws[2]+sky*ws[3])/W;
+  const rain=h.precip>=.02||h.pop>=70;
+  if(rain)s=Math.min(s,2);else if(h.pop>=40)s-=1;
+  const r=Math.round;
+  return {s:Math.max(1,Math.min(10,r(s))),hum:r(hum),wind:r(wind),temp:r(temp),sky:r(sky),rain,w};
+}
+function dayHours(ds){const sn=WX.sun[ds];if(!sn)return [];const from=Math.min(6,Math.floor(sn.rise));return WX.hours.filter(h=>h.date===ds&&h.hr>=from&&h.hr<=23)}
+function bestWin(ds,from,wand=S.wand,T=S.tune[wand]){
+  const L=dayHours(ds).filter(h=>h.hr>=from);if(!L.length)return null;
+  const sc=L.map(h=>scoreHour(h,wand,T).s);
+  if(L.length===1)return {start:L[0].hr,end:L[0].hr+1,score:sc[0],h:L[0]};
+  let bi=0,bv=-1;for(let i=0;i<L.length-1;i++){const v=(sc[i]+sc[i+1])/2;if(v>bv){bv=v;bi=i}}
+  return {start:L[bi].hr,end:L[bi].hr+2,score:Math.round(bv),h:sc[bi]>=sc[bi+1]?L[bi]:L[bi+1]};
+}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function load(){
+  const sp=spot(),c=LS.get('wx.'+sp.id,null);
+  if(c){WX=parse(c.data);SRC='cache';AT=c.at;render()}
+  try{const d=await getJSON(api(sp));if(sp.id!==spot().id)return;LS.set('wx.'+sp.id,{at:Date.now(),data:d});WX=parse(d);SRC='live';AT=Date.now()}
+  catch(e){if(sp.id!==spot().id)return;if(!c){WX=parse(sample());SRC='sample'}}
+  render();
+}
+async function hoursFor(id){
+  if(id===spot().id&&SRC!=='sample'&&WX)return WX.hours;
+  const c=LS.get('wx.'+id,null),sp=S.spots.find(s=>s.id===id);
+  try{const d=await getJSON(api(sp));LS.set('wx.'+id,{at:Date.now(),data:d});return parse(d).hours}catch(e){return c?parse(c.data).hours:null}
+}
+
+/* ---------- pieces ---------- */
+function bubble(s,empty){
+  const r=empty?72:52+s*8,hx=150-r*.42,hy=150-r*.48;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="${empty?'Loading':'Bubble score '+s+' out of 10'}"><defs><radialGradient id="ir"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".04"/><stop offset=".86" stop-color="#ff8fc8" stop-opacity=".45"/><stop offset=".93" stop-color="#c9a0ff" stop-opacity=".5"/><stop offset=".975" stop-color="#e8c07a" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></radialGradient><linearGradient id="sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa8" stop-opacity=".35"/><stop offset=".5" stop-color="#e8c07a" stop-opacity=".04"/><stop offset="1" stop-color="#b48cff" stop-opacity=".35"/></linearGradient></defs>
+<circle cx="38" cy="62" r="11" fill="url(#ir)" stroke="#fff" stroke-opacity=".4"/><circle cx="266" cy="248" r="15" fill="url(#ir)" stroke="#fff" stroke-opacity=".4"/><circle cx="256" cy="40" r="7" fill="url(#ir)" stroke="#fff" stroke-opacity=".4"/>
+<g class="float"><circle cx="150" cy="150" r="${r}" fill="url(#ir)"/><circle cx="150" cy="150" r="${r}" fill="url(#sw)"/><circle cx="150" cy="150" r="${r}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><ellipse cx="${hx}" cy="${hy}" rx="${r*.22}" ry="${r*.1}" fill="#fff" fill-opacity=".75" transform="rotate(-35 ${hx} ${hy})"/>${empty?'':`<text x="150" y="${150+Math.max(44,r*.66)*.35}" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-weight="700" font-size="${Math.max(44,r*.66)}" fill="#fff">${s}</text>`}</g></svg>`;
+}
+const topbar=()=>`<div class="top"><div class="brand"><b>The Bubble Report</b></div><select class="chip" id="spotSel" aria-label="Spot">${S.spots.map(s=>`<option value="${esc(s.id)}"${s.id===spot().id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="seg" role="group" aria-label="Wand">${['giant','small'].map(w=>`<button data-wand="${w}" aria-pressed="${S.wand===w}">${w==='giant'?'Giant wand':'Small wand'}</button>`).join('')}</div>`;
+function srcLine(){
+  const t=new Date(AT).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(' ','');
+  const ago=Math.round((Date.now()-AT)/36e5);
+  const m=SRC==='live'?`Live forecast · updated ${t}`:SRC==='cache'?`Saved forecast from ${ago<1?'under an hour':ago+'h'} ago`:'Couldn’t reach the weather service, so this is sample weather. Tap Refresh once you have a signal.';
+  return `<p class="src sm">${m}<button data-act="refresh">Refresh</button></p>`;
+}
+function line(c,sc){
+  if(sc.rain)return 'Rain in the forecast. Stay in and brew potions.';
+  if(sc.s>=8)return S.wand==='giant'?'Juicy air and a gentle breeze. Giant bubbles will hang.':'Soft, humid air. Small bubbles will drift for ages.';
+  const w=[['h',sc.hum],['w',sc.wind],['t',sc.temp],['s',sc.sky]].sort((a,b)=>a[1]-b[1])[0][0];
+  return {h:`Dry air (${c.rh}%) is the catch. Expect quick pops.`,w:`Wind is the catch, with gusts to ${c.gust} mph.`,t:c.temp<32?'Below freezing. Perfect for frozen bubbles!':c.temp<45?'Chilly. Bubbles are fine, fingers less so.':'Warm air dries bubbles fast. Go early or late.',s:'Bright sun will dry them out. Look for shade.'}[w];
+}
+function factors(c){
+  const sc=scoreHour(c),g=S.wand==='giant',T=S.tune[S.wand],w=sc.w;
+  const rows=[
+    ['Humidity',`${c.rh}%`,sc.hum,sc.hum>=10?'Juicy air. Bubbles last.':sc.hum>=7?'Good moisture.':sc.hum>=5?'A bit dry.':'Dry. Fast pops.'],
+    ['Wind',`${c.wind} mph`,sc.wind,(w<T.windLo?(g?'Calmer than you like. Walk to fill the wand.':'Calmer than you like.'):w<=T.windHi?'In your ideal range.':w<=T.windHi+4?'Breezier than you like.':'Too windy.')+` Gusts ${c.gust} mph.`],
+    ['Temperature',`${c.temp}°F`,sc.temp,c.temp<32?'Freezing. Frozen bubbles!':c.temp<T.tLo?'Cooler than ideal.':c.temp<=T.tHi?'Ideal.':c.temp<=T.tHi+10?'Warm. Dries faster.':'Hot. Go early or late.'],
+    ['Sky',`${c.cloud}% cloud`,sc.sky,sc.rain?`Rain likely (${c.pop}%).`:!c.day?'After dark.':c.cloud>=70?'Overcast. Ideal.':c.cloud>=30?'Partly cloudy.':c.uv>6?'Harsh sun.':'Sunny.']
+  ];
+  return rows.map(([k,v,s,n])=>`<div class="fr"><div><div class="k">${k}</div><div class="v">${v}</div></div><div><div class="meter"><i style="width:${s*10}%;background:${col(s)}"></i></div><div class="sm mut" style="margin-top:6px">${n}</div></div></div>`).join('');
+}
+function pick(c){
+  const by={};
+  for(const x of S.sessions){
+    if(!x.wx||!x.rating)continue;const r=S.recipes.find(r=>r.id===x.rid);if(!r)continue;
+    if(r.use!=='both'&&r.use!==S.wand)continue;
+    if(Math.abs(x.wx.rh-c.rh)<=12&&Math.abs(x.wx.wind-c.wind)<=4){(by[r.id]??={r,n:0,sum:0});by[r.id].n++;by[r.id].sum+=x.rating}
+  }
+  return Object.values(by).sort((a,b)=>b.sum/b.n-a.sum/a.n||b.n-a.n)[0];
+}
+const stats=id=>{const L=S.sessions.filter(x=>x.rid===id&&x.rating);return {n:S.sessions.filter(x=>x.rid===id).length,avg:L.length?L.reduce((a,x)=>a+x.rating,0)/L.length:0}};
+const useLbl={giant:'Giant wand',small:'Small wand',both:'Giant + small'};
+const tags=r=>`<div class="tags"><span class="tag">${useLbl[r.use]||'Giant wand'}</span>${r.kid?'<span class="tag m">Kid-party safe</span>':''}${r.fav?'<span class="tag g">Poppy\'s favorite</span>':''}</div>`;
+const starsTxt=n=>`<span class="gold">${'★'.repeat(n)}</span><span class="mut">${'★'.repeat(5-n)}</span>`;
+function sessRow(x){
+  const r=S.recipes.find(r=>r.id===x.rid);
+  return `<div class="srw"><div><b>${esc(r?r.name:'Deleted recipe')}</b> ${x.rating?starsTxt(x.rating):''}<div class="sm mut">${niceDate(x.date)}, ${fmtH(x.hr)} · ${esc(x.spotName)}${x.wx?` · ${x.wx.rh}% humid, ${x.wx.wind} mph, ${x.wx.temp}°F · score ${x.wx.score}`:''}</div>${x.notes?`<div class="sm pre">${esc(x.notes)}</div>`:''}</div><button class="x" data-act="delSession" data-id="${esc(x.id)}" aria-label="Delete session">×</button></div>`;
+}
+
+/* ---------- views ---------- */
+function vForecast(){
+  const sp=spot();
+  if(!WX)return `<header class="hero"><div class="wrap">${topbar()}<div class="hm"><div class="bub">${bubble(0,1)}</div><div class="htxt"><div class="word">Checking the sky…</div></div></div></div></header>`;
+  const now=new Date(),today=ymd(now),nh=now.getHours(),tom=ymd(addD(now,1));
+  let hd=today,win=bestWin(today,nh);if(!win){hd=tom;win=bestWin(tom,0)}
+  if(!win)return `<header class="hero"><div class="wrap">${topbar()}<p class="line">No forecast for this spot yet.</p>${srcLine()}</div></header>`;
+  const dh=dayHours(hd),nowH=hd===today?dh.find(x=>x.hr===nh):null,c=nowH||win.h;
+  let h=`<header class="hero"><div class="wrap">${topbar()}<div class="hm"><div class="bub">${bubble(win.score)}</div><div class="htxt"><div class="hi">Welcome, Poppy</div><div class="when">${hd===today?'Today':'Tomorrow'} at ${esc(sp.name)}</div><div class="word">${word(win.score)}</div><div class="best">Best: ${fmtH(win.start)}–${fmtH(win.end)}</div><p class="line">${esc(line(win.h,scoreHour(win.h)))}</p></div></div>${srcLine()}</div></header>`;
+  h+=`<div class="wrap"><section class="sec"><h2>${nowH?'Right now':`At ${fmtH(c.hr)} ${hd===today?'today':'tomorrow'}`} · ${scoreHour(c).s}/10</h2>${factors(c)}</section>`;
+  h+=`<section class="sec"><h2>${hd===today?'Today':'Tomorrow'}, hour by hour</h2><div class="hrs">${dh.map(x=>{const s=scoreHour(x).s;return `<div class="hr${x.day?'':' nt'}${hd===today&&x.hr<nh?' past':''}${x.hr>=win.start&&x.hr<win.end?' bw':''}"><b>${s}</b><div class="bar"><i style="height:${s*10}%;background:${col(s)}"></i></div>${fmtH(x.hr)}</div>`}).join('')}</div><p class="sm mut" style="margin:0">6am to midnight. Darker bars are after dark, and the outlined bars are the best window.</p></section>`;
+  const rows=[];
+  for(let i=0;i<7;i++){
+    const ds=ymd(addD(now,i));if(!WX.sun[ds])continue;const w=bestWin(ds,i===0?nh:0),lab=i===0?'Today':dayName(ds);
+    rows.push(w?`<div class="wr"><div class="d">${lab}<div class="sm mut">${niceDate(ds)}</div></div><span class="dot" style="--c:${col(w.score)}"></span><div><b>${word(w.score)}</b><div class="sm mut">Best ${fmtH(w.start)}–${fmtH(w.end)} · ${w.h.rh}% humid · ${w.h.wind} mph</div></div><div class="sc">${w.score}</div></div>`:`<div class="wr"><div class="d">${lab}<div class="sm mut">${niceDate(ds)}</div></div><span></span><div class="mut">Done for today</div><div class="sc mut">–</div></div>`);
+  }
+  h+=`<section class="sec"><h2>The week</h2><div class="wk">${rows.join('')}</div>
+<details><summary>How the score works</summary><p class="sm">Each hour from 6am to midnight, day or night, gets a score from 1 to 10 from four things: humidity, wind, temperature and sky. Out of the box, humidity and wind count most (35% each), then temperature and sky (15% each), and the ideal breeze is a little stronger for giant wands than small ones. Rain caps the score at 2. The day's score is its best two-hour window. Poppy can change all of this in Tune my score.</p></details><div class="row"><button class="btn ghost" data-act="tune">Tune my score</button></div></section></div>`;
+  return h;
+}
+function vLab(){
+  const L=S.recipes.filter(r=>labFilter==='all'||(labFilter==='fav'?r.fav:labFilter==='kid'?r.kid:(r.use===labFilter||r.use==='both'))).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.name.localeCompare(b.name));
+  const ss=[...S.sessions].sort((a,b)=>(b.date+pad(b.hr)).localeCompare(a.date+pad(a.hr))).slice(0,15);
+  return `<header class="hero slim"><div class="wrap"><div class="brand"><b>Poppy's Bubble Lab</b></div><p class="line">Your potions, how they performed, and the weather they performed in.</p><div class="row"><button class="btn" data-act="newRecipe">New recipe</button><button class="btn light" data-act="newSession">Log a session</button></div></div></header>
+<div class="wrap"><section class="sec"><div class="chips" role="group" aria-label="Filter">${[['all','All'],['giant','Giant'],['small','Small'],['fav','Favorites']].map(([v,l])=>`<button data-filter="${v}" aria-pressed="${labFilter===v}">${l}</button>`).join('')}</div>
+<div class="rcs">${L.length?L.map(r=>{const st=stats(r.id),ing=(r.ing||'').split('\n').filter(Boolean);return `<button class="rc" data-recipe="${esc(r.id)}"><h3>${esc(r.name)}</h3>${tags(r)}<div class="sm mut">${st.avg?`${st.avg.toFixed(1)}★ · `:''}${st.n} session${st.n===1?'':'s'}${r.rest?` · rests ${esc(r.rest)}`:''}</div>${ing.length?`<div class="sm" style="margin-top:6px">${esc(ing.slice(0,3).join(' · '))}${ing.length>3?' …':''}</div>`:''}</button>`}).join(''):`<div class="card">${S.recipes.length?'No recipes match this filter.':'No recipes yet, Poppy. Add your go-to giant-wand mix to get started.'}</div>`}</div></section>
+<section class="sec"><h2>Session log</h2>${ss.length?ss.map(sessRow).join(''):'<p class="mut">After a gig or a shoot, log which mix you used and how it did. The weather is saved with it, so over time the forecast can tell you which recipe to bring.</p>'}</section></div>`;
+}
+function vSpots(){
+  const lb=S.lastBackup?new Date(S.lastBackup).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'never';
+  return `<header class="hero slim"><div class="wrap"><div class="brand"><b>Poppy's Spots</b></div><p class="line">The parks, yards and venues where Poppy performs. Each one gets its own forecast.</p><div class="row"><button class="btn" data-act="addSpot">Add a spot</button></div></div></header>
+<div class="wrap"><section class="sec">${S.spots.map(s=>`<div class="sp"><div><b>${esc(s.name)}</b><div class="sm mut">${esc(s.sub||'')}</div></div><div class="acts">${s.id===spot().id?'<span class="tag m">Showing</span>':`<button class="btn ghost" data-act="useSpot" data-id="${esc(s.id)}">Show forecast</button>`}${S.spots.length>1?`<button class="btn ghost danger" data-act="delSpot" data-id="${esc(s.id)}">Remove</button>`:''}</div></div>`).join('')}</section>
+${vInstall()}<section class="sec"><h2>Keep a copy</h2><p>Your recipes, sessions and spots live on this phone. Every so often, copy a backup and paste it into Notes or an email to yourself.</p><p class="sm mut">Last backup: ${lb}</p><div class="row"><button class="btn" data-act="backup">Copy backup</button></div><div id="bk"></div>
+<details><summary>Restore from a backup</summary><textarea class="in" id="rs" rows="4" placeholder="Paste a backup here"></textarea><div class="row"><button class="btn ghost" data-act="restore">Restore</button></div><div id="rsm" class="msg"></div></details></section></div>`;
+}
+function render(){
+  $('#app').innerHTML=S.tab==='lab'?vLab():S.tab==='spots'?vSpots():vForecast();
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+
+/* ---------- sheets ---------- */
+function openSheet(h){$('#pan').innerHTML=h;$('#sheet').classList.add('on');$('#sheet').setAttribute('aria-hidden','false');const f=$('#pan input,#pan select,#pan button');f&&f.focus()}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').setAttribute('aria-hidden','true');pending=null}
+const btns=(extra='')=>`<div class="row">${extra}<button class="btn ghost" type="button" data-act="close">Cancel</button></div>`;
+function fRecipe(r={}){
+  return `<h2>${r.id?'Edit recipe':'New recipe'}</h2><form id="fr" data-id="${esc(r.id||'')}">
+<label class="fl" for="rn">Name</label><input class="in" id="rn" required value="${esc(r.name||'')}" placeholder="e.g. Big night mix">
+<label class="fl" for="ru">Best for</label><select class="in" id="ru">${Object.entries(useLbl).map(([v,l])=>`<option value="${v}"${(r.use||'giant')===v?' selected':''}>${l}</option>`).join('')}</select>
+<label class="fl" for="ri">Ingredients <span class="sm mut">(one per line)</span></label><textarea class="in" id="ri" rows="5" placeholder="6 cups distilled water">${esc(r.ing||'')}</textarea>
+<label class="fl" for="rr">Rest time</label><input class="in" id="rr" value="${esc(r.rest||'')}" placeholder="e.g. Overnight">
+<label class="fl" for="rx">Notes</label><textarea class="in" id="rx" rows="3">${esc(r.notes||'')}</textarea>
+<label class="ck"><input type="checkbox" id="rk"${r.kid?' checked':''}>Kid-party safe</label><label class="ck"><input type="checkbox" id="rf"${r.fav?' checked':''}>Poppy's favorite</label>
+${btns(`<button class="btn" type="submit">Save</button>${r.id?`<button class="btn ghost danger" type="button" data-act="delRecipe" data-id="${esc(r.id)}">Delete</button>`:''}`)}</form>`;
+}
+function fSession(rid){
+  if(!S.recipes.length)return `<h2>Log a session</h2><p>Add a recipe first, then you can log how it did.</p>${btns('<button class="btn" data-act="newRecipe">New recipe</button>')}`;
+  const n=new Date();star=0;
+  return `<h2>Log a session</h2><form id="fs"><label class="fl" for="sr">Recipe</label><select class="in" id="sr">${S.recipes.map(r=>`<option value="${esc(r.id)}"${r.id===rid?' selected':''}>${esc(r.name)}</option>`).join('')}</select>
+<div class="two"><div><label class="fl" for="sd">Date</label><input class="in" type="date" id="sd" value="${ymd(n)}" max="${ymd(n)}"></div><div><label class="fl" for="st">Time</label><input class="in" type="time" id="st" value="${pad(n.getHours())}:00"></div></div>
+<label class="fl" for="sp">Spot</label><select class="in" id="sp">${S.spots.map(s=>`<option value="${esc(s.id)}"${s.id===spot().id?' selected':''}>${esc(s.name)}</option>`).join('')}</select>
+<span class="fl">How did it do?</span><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} star${i>1?'s':''}">★</button>`).join('')}</div>
+<label class="fl" for="sn">Notes</label><textarea class="in" id="sn" rows="3" placeholder="Big hangers? Popped early? Kids loved it?"></textarea>
+<p class="sm mut">The weather for that hour is saved with the session automatically (for the last couple of days).</p>${btns('<button class="btn" type="submit">Save session</button>')}</form>`;
+}
+function dRecipe(id){
+  const r=S.recipes.find(r=>r.id===id);if(!r)return '';
+  const ss=S.sessions.filter(x=>x.rid===id).sort((a,b)=>(b.date+pad(b.hr)).localeCompare(a.date+pad(a.hr))),ing=(r.ing||'').split('\n').filter(Boolean);
+  return `<h2>${esc(r.name)}</h2>${tags(r)}${r.rest?`<p><b>Rest:</b> ${esc(r.rest)}</p>`:''}<h3>Ingredients</h3>${ing.length?`<ul>${ing.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="mut">None added yet.</p>'}${r.notes?`<h3>Notes</h3><p class="pre">${esc(r.notes)}</p>`:''}<h3>Sessions</h3>${ss.length?ss.map(sessRow).join(''):'<p class="mut">No sessions logged yet.</p>'}
+<div class="row"><button class="btn" data-act="newSession" data-id="${esc(id)}">Log a session</button><button class="btn ghost" data-act="editRecipe" data-id="${esc(id)}">Edit</button><button class="btn ghost" data-act="close">Close</button></div>`;
+}
+const fSpot=()=>`<h2>Add a spot</h2><p class="sm mut">Standing there now? Use your location. Otherwise, search for the town or neighborhood.</p><div class="row" style="margin-top:8px"><button class="btn" data-act="geo">Use where I'm standing</button></div>
+<form id="fq" class="row"><input class="in" id="q" placeholder="e.g. Mechanicsville" style="flex:1 1 200px" aria-label="Search places"><button class="btn ghost" type="submit">Search</button></form><div id="qres"></div><div id="nm"></div>${btns()}`;
+function nameStep(p){pending=p;$('#nm').innerHTML=`<label class="fl" for="sn2">What do you call this spot?</label><input class="in" id="sn2" value="${esc(p.name)}" placeholder="e.g. Byrd Park"><div class="row"><button class="btn" data-act="saveSpot">Save spot</button></div>`;$('#sn2').focus();$('#sn2').select()}
+const TF=[
+  {h:'What matters most',n:'Slide up what makes or breaks a bubble day for you.',f:[['hum','Humidity',0,10,1,'w'],['wind','Wind',0,10,1,'w'],['temp','Temperature',0,10,1,'w'],['sky','Sun and sky',0,10,1,'w']]},
+  {h:'Humidity',n:'Below the first number, bubbles struggle. At the second, it\'s perfect.',f:[['humMin','Too dry below',20,80,5,'%'],['humIdeal','Perfect from',50,100,5,'%']]},
+  {h:'Wind',n:'Your ideal breeze, and how much sudden gusts should count against a day.',f:[['windLo','Ideal breeze from',0,10,1,' mph'],['windHi','Ideal breeze up to',1,20,1,' mph'],['gust','How much gusts count',0,100,10,'%']]},
+  {h:'Temperature',f:[['tLo','Ideal from',10,70,5,'°F'],['tHi','Ideal up to',50,100,5,'°F']]}
+];
+const PAIRS={humMin:['humIdeal',5],humIdeal:['humMin',-5],windLo:['windHi',1],windHi:['windLo',-1],tLo:['tHi',5],tHi:['tLo',-5]};
+function tv(T,k,u){if(u!=='w')return T[k]+u;const W=T.hum+T.wind+T.temp+T.sky;return (W?Math.round(T[k]/W*100):25)+'%'}
+function heroOf(wand,T){
+  const now=new Date(),today=ymd(now),nh=now.getHours();let hd=today,win=bestWin(today,nh,wand,T);
+  if(!win){hd=ymd(addD(now,1));win=bestWin(hd,0,wand,T)}return {hd,win,today};
+}
+function tunePrev(){
+  if(!WX)return 'The preview shows once the forecast loads.';
+  const m=heroOf(tuneW,S.tune[tuneW]),o=heroOf(tuneW,DEFT[tuneW]);if(!m.win)return 'No forecast to preview yet.';
+  return `${m.hd===m.today?'Today':'Tomorrow'} with your settings: <b>${m.win.score} · ${word(m.win.score)}</b>, best ${fmtH(m.win.start)}–${fmtH(m.win.end)}<div class="sm mut">With the original settings: ${o.win?o.win.score+' · '+word(o.win.score):'–'}</div>`;
+}
+function fTune(){
+  const T=S.tune[tuneW],same=JSON.stringify(T)===JSON.stringify(DEFT[tuneW]);
+  return `<h2>Tune my score</h2><p class="sm mut" style="margin-top:-6px">Teach the forecast what you've learned, Poppy. Changes save as you go.</p>
+<div class="chips" role="group" aria-label="Wand">${['giant','small'].map(w=>`<button data-tw="${w}" aria-pressed="${tuneW===w}">${w==='giant'?'Giant wand':'Small wand'}</button>`).join('')}</div>
+<div class="prev" id="tprev">${tunePrev()}</div>
+${TF.map(g=>`<div class="tg"><h3>${g.h}</h3>${g.n?`<p class="sm mut" style="margin:2px 0 4px">${g.n}</p>`:''}${g.f.map(([k,l,mn,mx,st,u])=>`<div class="tr"><label class="lb" for="t_${k}">${l}<span id="tv_${k}">${tv(T,k,u)}</span></label><input type="range" id="t_${k}" data-tk="${k}" data-u="${u}" min="${mn}" max="${mx}" step="${st}" value="${T[k]}"></div>`).join('')}</div>`).join('')}
+<div class="tg"><h3>Sun</h3><label class="ck"><input type="checkbox" id="t_sun" data-tk="sun"${T.sun?' checked':''}>Bright sun dries my bubbles out</label></div>
+<div class="row"><button class="btn" data-act="close">Done</button>${same?'':`<button class="btn ghost" data-act="tuneReset">Reset ${tuneW} wand to original</button>`}</div>`;
+}
+function tuneInput(el){
+  const k=el.dataset.tk,T=S.tune[tuneW];
+  if(k==='sun')T.sun=el.checked;
+  else{
+    T[k]=+el.value;const pr=PAIRS[k];
+    if(pr){const [o,gap]=pr,bad=gap>0?T[o]<T[k]+gap:T[o]>T[k]+gap;if(bad){const oe=$('#t_'+o);T[o]=Math.max(+oe.min,Math.min(+oe.max,T[k]+gap));oe.value=T[o];if((gap>0&&T[o]<T[k]+gap)||(gap<0&&T[o]>T[k]+gap)){T[k]=T[o]-gap;el.value=T[k]}}}
+    document.querySelectorAll('[data-tk]').forEach(i=>{if(i.dataset.u)$('#tv_'+i.dataset.tk).textContent=tv(T,i.dataset.tk,i.dataset.u)});
+  }
+  $('#tprev').innerHTML=tunePrev();save();
+}
+function arm(b,txt){if(b.dataset.armed)return true;b.dataset.armed=1;b.textContent=txt;return false}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act],[data-tab],[data-wand],[data-recipe],[data-star],[data-filter],[data-pick],[data-tw]');
+  if(e.target.id==='sheet'){closeSheet();return}
+  if(!t)return;const d=t.dataset;
+  if(d.tab){S.tab=d.tab;save();render();scrollTo(0,0);return}
+  if(d.wand){S.wand=d.wand;save();render();return}
+  if(d.filter){labFilter=d.filter;render();return}
+  if(d.recipe){openSheet(dRecipe(d.recipe));return}
+  if(d.star){star=+d.star;document.querySelectorAll('#stars button').forEach(b=>b.classList.toggle('on',+b.dataset.star<=star));return}
+  if(d.pick){nameStep(JSON.parse(d.pick));return}
+  if(d.tw){tuneW=d.tw;openSheet(fTune());return}
+  switch(d.act){
+    case 'close':closeSheet();break;
+    case 'refresh':load();break;
+    case 'tune':tuneW=S.wand;openSheet(fTune());break;
+    case 'tuneReset':if(arm(t,'Tap again to reset')){S.tune[tuneW]={...DEFT[tuneW]};save();render();openSheet(fTune())}break;
+    case 'newRecipe':openSheet(fRecipe());break;
+    case 'editRecipe':openSheet(fRecipe(S.recipes.find(r=>r.id===d.id)));break;
+    case 'newSession':openSheet(fSession(d.id));break;
+    case 'delRecipe':if(arm(t,'Tap again to delete')){S.recipes=S.recipes.filter(r=>r.id!==d.id);save();closeSheet();render()}break;
+    case 'delSession':if(arm(t,'Delete?')){S.sessions=S.sessions.filter(x=>x.id!==d.id);save();render();if($('#sheet').classList.contains('on')&&t.closest('#pan')){const open=$('#pan [data-act=editRecipe]');open&&openSheet(dRecipe(open.dataset.id))}}break;
+    case 'addSpot':openSheet(fSpot());break;
+    case 'useSpot':S.active=d.id;save();WX=null;S.tab='forecast';render();load();break;
+    case 'delSpot':if(arm(t,'Tap again')){S.spots=S.spots.filter(s=>s.id!==d.id);if(S.active===d.id){S.active=S.spots[0].id;WX=null;load()}save();render()}break;
+    case 'geo':
+      if(!navigator.geolocation){$('#qres').innerHTML='<p class="msg">Location isn\'t available here. Try searching instead.</p>';break}
+      $('#qres').innerHTML='<p class="msg mut">Finding you…</p>';
+      navigator.geolocation.getCurrentPosition(p=>{$('#qres').innerHTML='';nameStep({name:'',sub:'Saved from my location',lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)})},()=>{$('#qres').innerHTML='<p class="msg">Couldn\'t get your location. Check that location is allowed for this app, or search instead.</p>'},{timeout:12000});break;
+    case 'saveSpot':{const nm=$('#sn2').value.trim();if(!nm||!pending){$('#sn2').focus();break}const s={id:uid(),name:nm,sub:pending.sub,lat:pending.lat,lon:pending.lon};S.spots.push(s);S.active=s.id;S.tab='forecast';save();closeSheet();WX=null;render();load();break}
+    case 'backup':{
+      const txt=JSON.stringify({app:'bubble-report',v:1,at:Date.now(),spots:S.spots,recipes:S.recipes,sessions:S.sessions,wand:S.wand,tune:S.tune});
+      S.lastBackup=Date.now();save();
+      try{await navigator.clipboard.writeText(txt);render();$('#bk').innerHTML='<p class="msg">Copied. Paste it into Notes or an email to yourself.</p>'}
+      catch(err){render();$('#bk').innerHTML=`<p class="msg">Copying isn't allowed here, so here's the backup. Select all of it and copy:</p><textarea class="in" rows="4" readonly>${esc(txt)}</textarea>`}
+      break}
+    case 'restore':{
+      let o;try{o=JSON.parse($('#rs').value);if(!Array.isArray(o.recipes)||!Array.isArray(o.sessions)||!Array.isArray(o.spots)||!o.spots.length)throw 0}catch(err){$('#rsm').textContent='That doesn\'t look like a Bubble Report backup.';break}
+      if(!arm(t,'This replaces everything here. Tap again'))break;
+      S.recipes=o.recipes;S.sessions=o.sessions;S.spots=o.spots;S.wand=o.wand||S.wand;S.tune=mergeT(o.tune);S.active=S.spots[0].id;save();WX=null;render();$('#rsm').textContent='Restored.';load();break}
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='spotSel'){S.active=e.target.value;save();WX=null;render();load()}if(e.target.dataset.tk){if(e.target.dataset.tk==='sun')tuneInput(e.target);render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.tk&&e.target.type==='range')tuneInput(e.target)});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='fr'){
+    const id=f.dataset.id,o={name:$('#rn').value.trim(),use:$('#ru').value,ing:$('#ri').value.trim(),rest:$('#rr').value.trim(),notes:$('#rx').value.trim(),kid:$('#rk').checked,fav:$('#rf').checked};
+    if(!o.name){$('#rn').focus();return}
+    if(id)Object.assign(S.recipes.find(r=>r.id===id),o);else S.recipes.push({id:uid(),...o});
+    save();render();openSheet(dRecipe(id||S.recipes[S.recipes.length-1].id));
+  }
+  if(f.id==='fs'){
+    const sid=$('#sp').value,sp=S.spots.find(s=>s.id===sid),date=$('#sd').value||ymd(new Date()),hr=+(($('#st').value||'12:00').slice(0,2));
+    const x={id:uid(),rid:$('#sr').value,date,hr,spot:sid,spotName:sp?sp.name:'',rating:star,notes:$('#sn').value.trim(),wx:null};
+    f.querySelector('[type=submit]').textContent='Saving…';
+    const H=await hoursFor(sid),h=H&&H.find(y=>y.date===date&&y.hr===hr);
+    if(h)x.wx={rh:h.rh,wind:h.wind,gust:h.gust,temp:h.temp,cloud:h.cloud,score:scoreHour(h,(S.recipes.find(r=>r.id===x.rid)||{}).use==='small'?'small':'giant').s};
+    S.sessions.push(x);save();render();openSheet(dRecipe(x.rid));
+  }
+  if(f.id==='fq'){
+    const q=$('#q').value.trim();if(!q)return;$('#qres').innerHTML='<p class="msg mut">Searching…</p>';
+    try{const d=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);const R=d.results||[];
+      $('#qres').innerHTML=R.length?R.map(r=>{const sub=[r.admin1,r.country_code==='US'?'':r.country].filter(Boolean).join(', ');return `<button class="res" data-pick="${esc(JSON.stringify({name:r.name,sub,lat:r.latitude,lon:r.longitude}))}"><b>${esc(r.name)}</b> <span class="mut">${esc(sub)}</span></button>`}).join(''):'<p class="msg">No places found. Try a nearby town, or use your location when you\'re there.</p>'}
+    catch(err){$('#qres').innerHTML='<p class="msg">Search needs a signal. Try again once you\'re connected, or use where you\'re standing.</p>'}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SRC!=='sample'&&Date.now()-AT>18e5)load()});
+render();load();
+
+/* ---------- installed app: home-screen help, offline ---------- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(S.tab==='spots')render()});
+document.addEventListener('click',e=>{if(!e.target.closest('#instB')||!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;render()})});
+addEventListener('appinstalled',()=>{instEv=null;render()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
