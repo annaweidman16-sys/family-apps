@@ -17,7 +17,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -35,7 +35,8 @@ self.addEventListener('fetch', e => {
   // The app page: try the network first so updates arrive, fall back to the saved copy offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      // no-cache: always ask GitHub for the newest page (its 10-minute browser cache otherwise hides updates)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then(res => {
           const copy = res.clone();
           caches.open(VERSION).then(c => c.put('index.html', copy));
