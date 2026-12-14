@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Joe&#39;s Garage</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
@@ -63,9 +63,9 @@ header .date{color:var(--mute);font-size:clamp(22px,4.5vw,28px);font-weight:700;
 <header><div class="wrap"><div class="top"><div><a class="brand" href="#home">Joe's Garage</a></div></div></div></header>
 
 <style>
-main.wrap{padding-top:12px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:rgba(18,18,20,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:6px max(env(safe-area-inset-left),8px) calc(6px + env(safe-area-inset-bottom))}
-#nav a{flex:1;max-width:160px;display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:50px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:0}
+main.wrap{padding-top:12px;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:rgba(18,18,20,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:8px max(env(safe-area-inset-left),8px) max(26px,calc(env(safe-area-inset-bottom) + 10px))}
+#nav a{flex:1;max-width:160px;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 0;min-height:56px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;letter-spacing:0}
 #nav a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav a.on{color:var(--blue)}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:10px}.hd h2{font-size:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.cars{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .note{background:var(--card);padding:12px 14px;border-radius:12px;font-size:14px;margin-top:14px;color:#d1d1d6}
 .empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border-radius:16px}
-.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(44,44,46,.95);backdrop-filter:blur(10px);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px}
+.toast{position:fixed;bottom:calc(110px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(44,44,46,.95);backdrop-filter:blur(10px);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px}
 .link{background:none;color:var(--red);min-height:32px;padding:0 6px;font-size:13px;font-weight:500}
 .back{font-weight:500;text-decoration:none;font-size:17px}
 @media(max-width:600px){.sum{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.pill{min-width:64px;font-size:14px}}
