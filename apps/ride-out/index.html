@@ -27,10 +27,10 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+#app{height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(22px,calc(env(safe-area-inset-bottom) + 14px)) max(8px,env(safe-area-inset-left))}
 #stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center}
 canvas#cv{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:300/440;object-fit:contain;border-radius:10px;background:#1b1530;touch-action:none}
-#pad{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:8px;margin-top:8px;touch-action:none}
+#pad{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:8px;margin-top:8px;padding:0 14px;touch-action:none}
 #pad button{font:15px Bungee,sans-serif;color:#fff;border:0;border-radius:14px;min-height:74px;letter-spacing:.5px;touch-action:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35)}
 #pad small{display:block;font:11px Rubik,sans-serif;opacity:.85;letter-spacing:0}
 #bBrake{background:#3a3a3a}#bHop{background:var(--green)}#bWheelie{background:var(--red)}
@@ -66,10 +66,11 @@ h1{font-size:26px;color:#fff}h2{font-size:20px}
 #rows div b{font-weight:600}
 #cardImg{width:62%;max-width:230px;border-radius:10px;border:2px solid #333}
 .note{font-size:12px;color:var(--muted);margin:0}
-#end{position:fixed;inset:0;z-index:30;background:#0b0b0b;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+#end{position:fixed;inset:0;z-index:30;background:#0b0b0b;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,calc(env(safe-area-inset-bottom) + 16px)) max(14px,env(safe-area-inset-left))}
+#end .sc{width:100%;padding-top:48px}
 #end[hidden]{display:none}
-#scClose{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:0;background:#262626;color:#fff;font-size:20px;z-index:2}
-#reopen{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:25;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,420px)}
+#scClose{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:0;background:#262626;color:#fff;font-size:20px;z-index:31}
+#reopen{position:fixed;left:50%;transform:translateX(-50%);bottom:max(26px,calc(env(safe-area-inset-bottom) + 18px));z-index:25;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(84vw,400px)}
 #reopen[hidden]{display:none}
 #reopen .go,#reopen .ghost{width:100%;font-size:16px;padding:12px}
 .sc{max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
@@ -341,7 +342,7 @@ function endWheelie(bail){
 function update(dt){
   const p=G.p;G.t+=dt;
   if(G.finish){G.finish+=dt;const XS=LEN+128;
-    if(!p.parked){const rem=Math.max(0,XS-p.x);p.speed=Math.min(Math.max(p.speed,30),Math.sqrt(2*110*rem)+2);p.x=Math.min(XS,p.x+p.speed*dt);if(p.a>0)p.a=Math.max(0,p.a-120*dt);if(XS-p.x<.5){p.parked=G.finish;p.speed=0;toast('Parked at Mocha',0,'#7ee081')}}
+    if(!p.parked){const rem=Math.max(0,XS-p.x);p.speed=Math.min(Math.max(p.speed,30),Math.sqrt(2*110*rem)+2);p.x=Math.min(XS,p.x+p.speed*dt);if(p.a>0)p.a=Math.max(0,p.a-120*dt);if(XS-p.x<.5){p.parked=G.finish;p.speed=0;p.a=0;p.av=0;$('bBrake').classList.remove('flash');toast('Parked at Mocha',0,'#7ee081')}}
     if(p.parked&&G.finish-p.parked>3.6)finishRun();
     camX=p.x-PX;for(const c of G.crew)c.a=Math.max(0,c.a-120*dt);return}
   if(p.crash>0){p.crash-=dt;if(p.crash<=0){p.inv=1.4}}
@@ -369,9 +370,10 @@ function update(dt){
     if(p.a>60)p.av+=(p.a-60)*7*dt;
     p.av*=Math.pow(.6,dt);
     if(p.a>0||G.hold)p.a+=p.av*dt;
-    if(p.a<=0){p.a=0;if(p.av<0)p.av=0;p.saved=0;endWheelie(false)}
+    if(p.a<=0){p.a=0;if(p.av<0)p.av=0;p.saved=0;if(p.alt<=0.01)endWheelie(false)}
     if(p.a>=88){crash('Looped out!')}
-    if(p.a>8&&p.crash<=0){
+    if(G.wheelOn&&p.alt<=0.01&&p.a<=8&&p.crash<=0)endWheelie(false);
+    if((p.a>8||(G.wheelOn&&p.alt>0))&&p.crash<=0){
       if(!G.wheelOn){G.wheelOn=true;G.wheelT=0}
       G.wheelT+=dt;
       const sweet=p.a>=28&&p.a<=62;
@@ -383,7 +385,7 @@ function update(dt){
   // obstacles
   for(const o of R.ob){
     if(o.done)continue;
-    if(G.blue>0&&G.blueX>=o.x&&o.x>p.x){o.done=1;o.knock=1;o.kt=0;add(50,'Blue!','#9fd3ff');continue}
+    if(G.blue>0&&G.blueX>=o.x&&o.x>p.x){o.done=1;o.knock=1;o.kt=0;add(50,'Blu!','#9fd3ff');continue}
     if(o.type==='pot'){
       const fx=p.x+16;
       if(fx>=o.x+o.w/2&&!o.front){o.front=1;
@@ -415,8 +417,8 @@ function update(dt){
   for(const f of R.fans){if(f.done)continue;if(p.x+12>f.x){f.done=1;f.t=G.t;if(p.a>15&&p.crash<=0){f.hit=1;G.stats.salad++;trick('Wheelie for the fans',500,'#7ee081')}}}
   crewTick(dt);
   // dog
-  if(!G.dog.taken&&p.x>G.dog.x){G.dog.taken=true;G.blue=8;G.blueX=p.x+40;toast('BLUE IS LOOSE! x2',1,'#9fd3ff')}
-  if(G.blue>0){G.blue-=dt;G.blueX=p.x+48+Math.sin(G.t*3)*8;if(G.blue<=0)toast('Blue is tired')}
+  if(!G.dog.taken&&p.x>G.dog.x){G.dog.taken=true;G.blue=8;G.blueX=p.x+40;toast('BLU IS LOOSE! x2',1,'#9fd3ff')}
+  if(G.blue>0){G.blue-=dt;G.blueX=p.x+48+Math.sin(G.t*3)*8;if(G.blue<=0)toast('Blu is tired')}
   // tokens
   for(const t of R.tok){if(t.got)continue;const ry=p.alt+18;if(t.x>p.x-6&&t.x<p.x+28&&Math.abs(t.alt-ry)<16){t.got=1;if(t.snack){G.stats.snacks++;add(50,{soda:'Soda',pizza:'Pizza slice',chips:'Chips'}[t.snack],'#ffd34d')}else{G.stats.tokens++;G.score+=Math.round(10*mult())}}}
   // landmark wheelies
@@ -850,7 +852,7 @@ function draw(){
   ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=true;
   const sh=shake>0?(Math.random()-.5)*4:0;ctx.translate(sh,0);
   drawSky();drawBuildings();drawStreet();drawRiders();drawFinishCrowd();drawTokens();drawObstacles();
-  if(!G.dog.taken){const x=sx(G.dog.x);if(x>-50&&x<W+50){ell(x+13,320.5,14,1.8,'rgba(0,0,0,.28)');dog(x,320,G.t,false);RR(x+1,278,24,10,2,'rgba(0,0,0,.6)');text('Blue',x+13,285.5,7,'#9fd3ff','center')}}
+  if(!G.dog.taken){const x=sx(G.dog.x);if(x>-50&&x<W+50){ell(x+13,320.5,14,1.8,'rgba(0,0,0,.28)');dog(x,320,G.t,false);RR(x+1,278,24,10,2,'rgba(0,0,0,.6)');text('Blu',x+13,285.5,7,'#9fd3ff','center')}}
   const slots=drawPack();drawBuses();drawPlayer();drawPackFront(slots);if(state==='play')drawHUD();
   ctx.setTransform(1,0,0,1,0,0);
 }
@@ -891,7 +893,7 @@ function finishRun(){
   if(state!=='play')return;state='end';setHold(false);setBrake(false);$('pauseBtn').hidden=true;
   const s=G.stats,crewN=G.crew.length+1;s.crewEnd=crewN;
   const rows=[];
-  const crewB=Math.round(G.crew.length*250);rows.push(['Crew bonus ('+crewN+' riders)',crewB]);
+  const crewB=Math.round(G.crew.length*250);rows.push(['Crew bonus ('+crewN+(crewN===1?' rider)':' riders)'),crewB]);
   const helmB=gear==='helmet'?1000:0;rows.push([gear==='helmet'?'Helmet bonus':'Snapback (no bonus)',helmB]);
   const cleanB=s.crashes===0?1000:0;rows.push(['No-crash bonus',cleanB]);
   G.score=Math.floor(G.score)+crewB+helmB+cleanB;
