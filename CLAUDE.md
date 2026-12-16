@@ -13,7 +13,7 @@ apps/
   morning-light/   Heather's morning ritual and journal
   bubble-report/   Elise's bubble forecast and recipe lab
   ride-out/        Zach's Ride Out: side-scrolling bike game
-  (caed's app)     to come, concept only, not confirmed
+  easel/           Caed's Grand Theft Easel (working title): mission game
 shared/            code more than one app uses (storage, backup/restore, PIN screen)
 .github/workflows/ deploy to GitHub Pages
 ```
@@ -46,7 +46,7 @@ Each app is served at `/<folder>/`, for example `https://<domain>/block-quest/`.
 - **Morning Light:** a calm morning flow with a quote of the day (231 quotes, no repeats for about 7.5 months), breathing, a mood check-in, a prompt, and look-back by week and month. No streaks or guilt.
 - **Bubble Report:** a surf-report-style bubble forecast (Open-Meteo, no key), scored for giant and small wands, with her spots and a "Bubble Lab" recipe book plus a session log. Gothic girly styling.
 - **Ride Out (Zach):** a side-scrolling bike game of his crew's weekly group ride, with tricks, recruiting riders, a weekly challenge and a scorecard made to screenshot. Portrait only. Saves best score, longest wheelie and biggest crew on the phone (`bsb-rideout-v1`). May be shared with his riding community, so keep it a static page with no accounts or data collection. A Tech Deck trick tracker is a parked second idea.
-- **Caed's app (concept, not confirmed):** a GTA-inspired mission game, working title "Grand Theft Easel". Anna plays the fixer who sends him missions, and finishing them earns studio cash he spends on painting time and other rewards. It has a map, wanted stars, ranks, a reward shop and a hidden "fixer mode" for Anna to write new missions. Like the others, there's no backend and data stays on his phone. Don't create its folder or code until Anna confirms it.
+- **Grand Theft Easel (Caed, working title):** a GTA-inspired mission game. Anna plays the fixer who sends him missions, and finishing them earns studio cash he spends on painting time and other rewards. It has a map, wanted stars, ranks, a reward shop and a hidden "fixer mode" for Anna to write new missions. Like the others, there's no backend and data stays on his phone (`KEY` in the page; saved data has a version number, and changing it reseeds missions, so don't bump it after he's using it). Missions from Anna arrive as a link or a code; on iPhone the code is the reliable route, since links open in Safari, not the home-screen app.
 
 ## Deploy
 - A GitHub Actions workflow publishes the repo to GitHub Pages on every push to `main`.
