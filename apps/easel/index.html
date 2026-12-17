@@ -61,15 +61,15 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0}
 .view:not(#v-map){margin-top:env(safe-area-inset-top,0px);padding-top:58px}
 #v-map{padding:0;overflow:hidden;background:var(--street)}
 #map{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-.zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 112px);display:grid;gap:8px}.zoom button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1f2438ee;color:#fff;border:1px solid #ffffff30}.zoom svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;text-align:right;pointer-events:none}
+.zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 122px);display:grid;gap:8px}.zoom button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1f2438ee;color:#fff;border:1px solid #ffffff30}.zoom svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);right:14px;text-align:right;pointer-events:none}
 .cash{font-family:var(--hd);font-size:34px;color:var(--cash);line-height:1;text-shadow:0 2px 0 #000,0 0 2px #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
 .stars{font-size:22px;letter-spacing:2px;color:#ffffff38;text-shadow:0 1px 2px #000;margin-top:2px}
 .stars b{color:var(--gold);font-weight:400}
 .stars.hot b{color:var(--red);animation:flash .8s steps(2) infinite}
 @keyframes flash{50%{color:#4aa8ff}}
 .rank{font-size:14px;color:var(--ink);text-shadow:0 1px 3px #000;font-weight:600}
-.zone{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);font-family:var(--hd);font-size:30px;color:var(--ink);text-shadow:0 2px 6px #000;pointer-events:none;opacity:.92}
+.zone{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 24px);font-family:var(--hd);font-size:30px;color:var(--ink);text-shadow:0 2px 6px #000;pointer-events:none;opacity:.92}
 .tabs{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;overflow-x:auto}
 .tabs button:first-child{margin-left:auto}.tabs button:last-child{margin-right:auto}
 .tabs button{flex:none;display:inline-flex;align-items:center;justify-content:center;background:#1f2438ee;color:#fff;border:1px solid var(--line);border-radius:22px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
@@ -186,7 +186,7 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
     <p class="lede">Your progress lives on this phone. Copy a backup now and then and keep it in Notes.</p>
     <div class="row" style="margin-top:0"><button class="btn ghost" id="b-backup">Copy backup</button><button class="btn ghost" id="b-restore">Restore</button></div>
     <div id="inst" class="hide"><h2 class="sec">Home screen</h2><p class="lede" id="inst-t"></p><div class="row" style="margin-top:0"><button class="btn ghost hide" id="b-inst">Add to home screen</button></div></div>
-    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 12:00 PM</div>
+    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 12:05 PM</div>
   </section>
 
 <style>
@@ -287,7 +287,7 @@ textarea{min-height:96px;resize:vertical}
 .voucher b{font-family:var(--hand);font-size:34px;line-height:1.1;display:block;margin:8px 0}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);z-index:40;background:#0b1417f2;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center}
 </style>
-<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 12:00 PM</span></div></div></div>
+<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 12:05 PM</span></div></div></div>
 <div class="ov hide" id="call"><div><div class="av" id="c-av"><img src="img/anna.jpg" alt="A." onerror="this.replaceWith('A.')"></div><h2>A. is calling</h2><p id="c-sub">New job</p><div class="callbtns"><button id="c-no"><span style="background:#e23b3b">Lay low</span>Decline</button><button id="c-yes"><span style="background:#2fbf5b">Accept</span>Answer</button></div></div></div>
 <div class="ov hide" id="sheet"><div class="sheet" id="sheet-in"></div></div>
 <div class="ov hide" id="passed"><div><h2>Mission passed</h2><div class="t" id="ps-t"></div><div class="cashup" id="ps-c"></div><div class="rp" id="ps-r"></div><div class="up" id="ps-u"></div><p style="opacity:.7;margin-top:26px">Tap to continue</p></div></div>
@@ -310,7 +310,7 @@ const MAPS={
  city:{name:'New York',short:'NYC',you:'home',world:[894,900],
   spots:{home:[473,431,'Home base, Williamsburg'],mccarren:[482.1,419,'McCarren Park'],othership:[473.8,415,'Othership Williamsburg'],mcnally:[467.8,421,'McNally Jackson Williamsburg'],tj:[461.5,425.6,"Trader Joe's Williamsburg"],domino:[457.1,431,'Domino Park'],bedford:[474.5,423,'Bedford Ave'],greenpoint:[478.3,401,'Greenpoint'],bushwick:[527.6,461,'Bushwick'],dumbo:[427.4,453.4,'DUMBO'],prospect:[456.3,539.6,'Prospect Park'],les:[427.5,424,'Lower East Side'],evillage:[437.4,407,'East Village'],soho:[404.8,413.4,'SoHo'],wvillage:[403.9,388.4,'West Village'],flowers:[423.4,370.4,'Flower District'],chelsea:[401.8,364,'Chelsea galleries'],midtown:[433.6,350.2,'Midtown'],central:[460.1,297.6,'Central Park'],met:[465.2,301.2,'The Met'],lic:[487.4,370.6,'Long Island City'],astoria:[525.3,331.2,'Astoria'],bronx:[596,158.8,'Bronx Zoo'],jfk:[745.7,577.4,'JFK'],coney:[430.7,710.2,'Coney Island']}},
  reston:{name:'Reston',short:'Reston',you:'home',
-  spots:{home:[252,172,'Home base, Wedge Dr'],wholefoods:[132,178,'Whole Foods'],rtc:[215,212,'Reston Town Center'],anne:[300,140,'Lake Anne'],trail:[262,238,'W&OD Trail'],thoreau:[178,432,'Lake Thoreau'],audubon:[262,478,'Lake Audubon'],ingle:[338,306,'Ingle, Tysons']}}
+  spots:{home:[270,180,'Home base, Wedge Dr'],wholefoods:[132,178,'Whole Foods'],rtc:[195,228,'Reston Town Center'],anne:[300,128,'Lake Anne'],trail:[262,238,'W&OD Trail'],thoreau:[178,432,'Lake Thoreau'],audubon:[262,478,'Lake Audubon'],ingle:[316,306,'Ingle, Tysons']}}
 };
 const seedMissions=[
  ['treat',"Sweet Tooth","First job. Take me to Whole Foods for a treat. We go together, I pick mine, you carry the bag.",'errand',100,'reston','wholefoods','',"Get yourself a treat too",25,'new'],
