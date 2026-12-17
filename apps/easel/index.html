@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grand Theft Easel</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#171b2b">
@@ -27,6 +27,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
+body{position:fixed;inset:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -39,11 +40,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0}
 <body>
 
 <style>
-#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .view{position:relative;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
 #v-map{padding:0;overflow:hidden;background:var(--street)}
 #map{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-.zoom{position:absolute;right:12px;top:42%;display:grid;gap:8px}.zoom button{width:44px;height:44px;border-radius:50%;background:#1f2438ee;color:#fff;font-size:22px;font-weight:700;border:1px solid #ffffff30}
+.zoom{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);display:grid;gap:8px}.zoom button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1f2438ee;color:#fff;border:1px solid #ffffff30}.zoom svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .hud{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;text-align:right;pointer-events:none}
 .cash{font-family:var(--hd);font-size:34px;color:var(--cash);line-height:1;text-shadow:0 2px 0 #000,0 0 2px #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
 .stars{font-size:22px;letter-spacing:2px;color:#ffffff38;text-shadow:0 1px 2px #000;margin-top:2px}
@@ -53,9 +54,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0}
 .rank{font-size:14px;color:var(--ink);text-shadow:0 1px 3px #000;font-weight:600}
 .zone{position:absolute;left:14px;top:calc(max(14px,env(safe-area-inset-top)) + 24px);font-family:var(--hd);font-size:30px;color:var(--ink);text-shadow:0 2px 6px #000;pointer-events:none;opacity:.92}
 .tabs{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;overflow-x:auto}
-.tabs button{flex:none;background:#1f2438ee;color:#fff;border:1px solid var(--line);border-radius:22px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
-.tabs button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
-.tabs i{font-style:normal;background:var(--pink);color:#fff;border-radius:10px;padding:0 7px;margin-left:6px;font-size:13px}
+.tabs button:first-child{margin-left:auto}.tabs button:last-child{margin-right:auto}
+.tabs button{flex:none;display:inline-flex;align-items:center;justify-content:center;background:#1f2438ee;color:#fff;border:1px solid var(--line);border-radius:22px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:#fff;box-shadow:0 2px 8px #0005}
+.tabs i{font-style:normal;line-height:20px;background:var(--pink);color:#fff;border-radius:10px;padding:0 7px;margin-left:6px;font-size:13px}
 .hint{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));max-width:52%;font-size:14px;color:var(--mute);text-shadow:0 1px 3px #000;pointer-events:none}
 .blip{cursor:pointer}
 .blip .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
@@ -85,7 +87,7 @@ nav button[aria-current=true]{color:var(--pink)}
     <div class="hud"><div class="cash" id="h-cash">$0</div><div class="stars" id="h-stars"></div><div class="rank" id="h-rank"></div></div>
     <div class="zone" id="zone"></div>
     <div class="callout hide" id="callout"></div>
-    <div class="zoom hide" id="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="home" aria-label="Back to home" style="font-size:15px">⌂</button></div>
+    <div class="zoom hide" id="zoom"><button data-z="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-z="home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5"/></svg></button></div>
     <div class="tabs" id="tabs"></div>
   </section>
 
@@ -118,7 +120,7 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
 </style>
   <section class="view hide" id="v-phone">
     <div class="top"><h1>Phone</h1><div class="cash" id="p-cash"></div></div>
-    <div class="contact"><div class="av" id="p-av">A.</div><div><b>A.</b><span id="p-sub">Your fixer. Calls with jobs.</span></div></div>
+    <div class="contact"><div class="av" id="p-av"><img src="img/anna.jpg" alt="A." onerror="this.replaceWith('A.')"></div><div><b>A.</b><span id="p-sub">Your fixer. Calls with jobs.</span></div></div>
     <h2 class="sec">Active jobs</h2>
     <div class="list" id="p-active"></div>
     <h2 class="sec">Passed</h2>
@@ -130,6 +132,8 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
 .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
 .ware{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:space-between}
 .ware b{font-size:18px;line-height:1.3}
+.ware .once{color:var(--gold);font-weight:700;font-size:13px;margin-top:-4px}
+.ware.grail{grid-column:1/-1;background:linear-gradient(135deg,#3a2a12,#1f2438);border-color:var(--gold)}.ware.grail .price{color:var(--gold)}
 .ware .price{font-family:var(--hd);font-size:26px;color:var(--cash)}
 .ware .meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lede{color:var(--mute);margin:0 0 16px}
@@ -163,7 +167,7 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
     <p class="lede">Your progress lives on this phone. Copy a backup now and then and keep it in Notes.</p>
     <div class="row" style="margin-top:0"><button class="btn ghost" id="b-backup">Copy backup</button><button class="btn ghost" id="b-restore">Restore</button></div>
     <div id="inst" class="hide"><h2 class="sec">Home screen</h2><p class="lede" id="inst-t"></p><div class="row" style="margin-top:0"><button class="btn ghost hide" id="b-inst">Add to home screen</button></div></div>
-    <div class="ver" id="ver">Grand Theft Easel v1</div>
+    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 11:35 AM</div>
   </section>
 
 <style>
@@ -190,7 +194,7 @@ textarea{min-height:96px;resize:vertical}
         <label>Map <select id="f-map"></select></label>
         <label>Where <select id="f-spot"></select></label>
       </div>
-      <label>Map icon <select id="f-icon"><option value="heart">Heart</option><option value="cup">Coffee</option><option value="fork">Dinner</option><option value="bag">Pickup or shopping</option><option value="gift">Gift</option><option value="bath">Bath</option><option value="steam">Cleaning</option><option value="swirl">Vacuum</option><option value="knife">Kitchen</option><option value="bulb">Fix-it</option><option value="plane">Travel</option><option value="sun">Day out</option><option value="brush">Painting</option><option value="flower">Flowers</option><option value="bed">Bedroom</option><option value="broom">Clean</option><option value="book">Reading</option><option value="star">Big one</option></select></label>
+      <label>Map icon <select id="f-icon"><option value="heart">Heart</option><option value="cup">Coffee</option><option value="fork">Dinner</option><option value="bag">Pickup or shopping</option><option value="gift">Gift</option><option value="bath">Bath</option><option value="steam">Cleaning</option><option value="swirl">Vacuum</option><option value="knife">Kitchen</option><option value="bulb">Fix-it</option><option value="plane">Travel</option><option value="sun">Day out</option><option value="brush">Painting</option><option value="flower">Flowers</option><option value="bed">Bedroom</option><option value="broom">Clean</option><option value="book">Reading</option><option value="box">Package or return</option><option value="bridge">Bridge walk</option><option value="eye">Window shopping</option><option value="flame">Sauna</option><option value="cake">Treat</option><option value="dumbbell">Workout</option><option value="leaf">Plants</option><option value="hands">Massage</option><option value="film">Movie night</option><option value="star">Big one</option></select></label>
       <label>Deadline (optional) <input id="f-due" type="date"></label>
       <label class="chk"><input type="checkbox" id="f-rep"> Repeats (stays on the map and pays every time)</label>
       <div class="two">
@@ -222,6 +226,7 @@ textarea{min-height:96px;resize:vertical}
 
 <style>
 .ov{position:fixed;inset:0;z-index:20;display:grid;background:#000000b3}
+.sheet .sx{position:sticky;top:-4px;float:right;margin:-8px -6px 0 8px;width:44px;height:44px;border-radius:50%;background:#ffffff14;color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;z-index:2}
 .sheet{align-self:end;background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;width:100%;max-width:640px;justify-self:center;border-top:1px solid var(--line)}
 .sheet h2{font-size:36px}
 .tag{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-weight:600;margin:8px 0 12px}
@@ -231,7 +236,7 @@ textarea{min-height:96px;resize:vertical}
 .bonus{margin-top:14px;border:1px dashed var(--gold);border-radius:12px;padding:10px 12px;color:var(--gold);font-weight:600}
 .proof{width:100%;border-radius:12px;margin-top:12px}
 .chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px;min-height:44px}
-.chk input{width:24px;height:24px;min-height:0}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;width:28px;height:28px;min-height:0;padding:0;margin:0;border:2px solid #fff;border-radius:7px;background:transparent;display:grid;place-items:center;cursor:pointer}.chk input::after{content:'';width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px);opacity:0}.chk input:checked{background:var(--pink);border-color:var(--pink)}.chk input:checked::after{opacity:1}.chk{cursor:pointer}
 #call{background:linear-gradient(180deg,#ff5c7a 0%,#7a1f3d 55%,#120a0f 100%);place-items:center;text-align:center;padding:40px 20px}
 #call .av{width:120px;height:120px;font-size:54px;margin:0 auto 18px;box-shadow:0 0 0 0 #fff8;animation:ring 1.4s infinite}
 @keyframes ring{70%{box-shadow:0 0 0 26px #fff0}}
@@ -247,8 +252,12 @@ textarea{min-height:96px;resize:vertical}
 #passed .cashup{font-family:var(--hd);font-size:46px;color:var(--cash);margin-top:14px;text-shadow:0 3px 0 #000}
 #passed .rp{font-family:var(--hd);font-size:24px;margin-top:4px}
 #passed .up{color:var(--gold);font-weight:700;margin-top:10px}
-#splash{background:radial-gradient(120% 80% at 70% 20%,#ff7a59 0%,#c2335a 35%,#2a1430 70%,#0f1a1e 100%);place-items:center;text-align:center;padding:30px 22px}
-#splash h1{font-size:clamp(56px,17vw,104px);line-height:.92;text-shadow:0 5px 0 #0007}
+#splash{background:#2a1430 center top/cover no-repeat;place-items:end stretch;text-align:left;padding:0}
+#splash::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#140c1fcc 68%,#140c1f 100%)}
+#splash>div{position:relative;padding:0 22px calc(28px + env(safe-area-inset-bottom));max-width:560px}
+#splash .load{margin:22px 0 14px;width:min(320px,100%)}
+#splash .tip{margin:0}
+#splash h1{font-size:clamp(56px,17vw,104px);line-height:.92;text-shadow:0 4px 0 #000a,0 0 24px #0008}
 #splash .sub{font-family:var(--hand);font-size:28px;margin-top:6px}
 .load{width:min(320px,80vw);height:6px;background:#0006;border-radius:4px;margin:38px auto 16px;overflow:hidden}
 .load i{display:block;height:100%;width:0;background:var(--ink);animation:fill 1.6s ease-out forwards}
@@ -259,8 +268,8 @@ textarea{min-height:96px;resize:vertical}
 .voucher b{font-family:var(--hand);font-size:34px;line-height:1.1;display:block;margin:8px 0}
 #toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#0b1417f2;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center}
 </style>
-<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start</div></div></div>
-<div class="ov hide" id="call"><div><div class="av" id="c-av">A.</div><h2>A. is calling</h2><p id="c-sub">New job</p><div class="callbtns"><button id="c-no"><span style="background:#e23b3b">Lay low</span>Decline</button><button id="c-yes"><span style="background:#2fbf5b">Accept</span>Answer</button></div></div></div>
+<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 11:35 AM</span></div></div></div>
+<div class="ov hide" id="call"><div><div class="av" id="c-av"><img src="img/anna.jpg" alt="A." onerror="this.replaceWith('A.')"></div><h2>A. is calling</h2><p id="c-sub">New job</p><div class="callbtns"><button id="c-no"><span style="background:#e23b3b">Lay low</span>Decline</button><button id="c-yes"><span style="background:#2fbf5b">Accept</span>Answer</button></div></div></div>
 <div class="ov hide" id="sheet"><div class="sheet" id="sheet-in"></div></div>
 <div class="ov hide" id="passed"><div><h2>Mission passed</h2><div class="t" id="ps-t"></div><div class="cashup" id="ps-c"></div><div class="rp" id="ps-r"></div><div class="up" id="ps-u"></div><p style="opacity:.7;margin-top:26px">Tap to continue</p></div></div>
 <div id="toast" class="hide"></div>
@@ -269,48 +278,69 @@ textarea{min-height:96px;resize:vertical}
 <script>
 {
 const KEY='gte-v1';
-const DEFICON={welcome:'gift',dust:'swirl',edge:'knife',bath:'bath',steam:'steam',light:'bulb',japan:'plane',date:'fork',day:'sun',flowers:'flower',bed:'bed',clean:'broom',story:'book',book:'book',popin:'bag'};
+const DEFICON={ingle:'fork',stim:'eye',movie:'film',treat:'cake',workout:'dumbbell',coffee:'cup',dust:'swirl',edge:'knife',bath:'bath',steam:'steam',light:'bulb',japan:'plane',date:'fork',day:'sun',flowers:'flower',bed:'bed',clean:'broom',story:'book',book:'book',books:'book',popin2:'bag',bridge:'bridge',window:'eye',sauna:'flame',return:'box',plants:'leaf',massage:'hands'};
 const TIERS={errand:{label:'Errand',pay:100,col:'#ff5c7a',l:'A'},job:{label:'Job',pay:250,col:'#ff9a5c',l:'A'},heist:{label:'Heist',pay:500,col:'#ffc94a',l:'$'}};
 const RANKS=[[0,'Corner Sketcher'],[25,'Street Painter'],[75,'Studio Muscle'],[150,'Brush for Hire'],[250,'Oil Baron'],[400,'Gallery Kingpin']];
 // Placeholder tips: swap for inside jokes
-const TIPS=['Tip: Missions from A. pay in studio cash. Studio cash buys painting time.','Tip: Declining a call raises your wanted level. Answering keeps things calm.','Tip: Heists pay the most. Planning counts as the job.','Tip: Style points pay extra. A. notices the details.','Tip: Deadlines are real. Overdue jobs bring the heat.','Tip: Spend your cash. The canvas is waiting.','Tip: Bedtime stories pay every night. Do the voices.'];
-const DATA_V=2;
+const TIPS=['Tip: Missions from A. pay in studio cash. Studio cash buys painting time.','Tip: Declining a call raises your wanted level. Answering keeps things calm.','Tip: Heists pay the most. Planning counts as the job.','Tip: Style points pay extra. A. notices the details.','Tip: Deadlines are real. Overdue jobs bring the heat.','Tip: Spend your cash. The canvas is waiting.','Tip: Bedtime stories pay every night. Do the voices.','Tip: Pop-ins are not optional. Pop-ins are a lifestyle.'];
+function AP(x,y,l){return [+(20+(x-71)*.279).toFixed(1),+(125+(y-43)*.279).toFixed(1),l]}
+const DATA_V=14;
 const MAPS={
- apt:{name:'The Apartment',short:'Apartment',you:'couch',youAt:[150,372],
-  blocks:[[22,48,80,222,['Kitchen','Quarter']],[114,151,70,135,['The','Bathhouse']],[185,32,73,112,['Entry','Point']],[188,151,72,135,['Hallway','Heights']],[266,242,36,48,['Spin','Cycle'],'out'],[22,292,240,228,['Living District']],[266,296,112,234,['The','Hideout']]],
-  spots:{kitchen:[62,215,'Kitchen'],bath:[149,262,'Bathroom'],entry:[214,125,'Entrance'],hall:[224,252,'Hallway'],laundry:[284,272,'Laundry'],tree:[222,345,'The tree'],living:[205,500,'Living room'],couch:[95,430,'Couch'],bed:[322,445,'Bedroom']}},
+ apt:{name:'The Apartment',short:'Apartment',you:'studio',youAt:AP(230,720),
+  spots:{studio:AP(130,700,'Art station'),kitchen:AP(213,330,'Kitchen'),bath:AP(640,520,'Bathroom'),entry:AP(939,330,'Entrance'),hall:AP(939,620,'Hallway'),living:AP(250,1110,'Living room'),couch:AP(560,1150,'Sofa'),bed:AP(1100,1000,'Bedroom')}},
  city:{name:'New York',short:'NYC',you:'home',world:[894,900],
-  spots:{home:[473,431,'Home base, Williamsburg'],mccarren:[482.1,419,'McCarren Park'],domino:[457.1,431,'Domino Park'],bedford:[474.5,423,'Bedford Ave'],greenpoint:[478.3,401,'Greenpoint'],bushwick:[527.6,461,'Bushwick'],dumbo:[427.4,453.4,'DUMBO'],prospect:[456.3,539.6,'Prospect Park'],les:[427.5,424,'Lower East Side'],evillage:[437.4,407,'East Village'],soho:[404.8,413.4,'SoHo'],wvillage:[403.9,388.4,'West Village'],flowers:[423.4,370.4,'Flower District'],chelsea:[401.8,364,'Chelsea galleries'],midtown:[433.6,350.2,'Midtown'],central:[460.1,297.6,'Central Park'],met:[465.2,301.2,'The Met'],lic:[487.4,370.6,'Long Island City'],astoria:[525.3,331.2,'Astoria'],bronx:[596,158.8,'Bronx Zoo'],jfk:[745.7,577.4,'JFK'],coney:[430.7,710.2,'Coney Island']}},
- japan:{name:'Japan',short:'Japan',you:null,
-  spots:{tokyo:[300,255,'Tokyo'],mtn:[238,330,'Mountain ryokan'],kyoto:[180,410,'Kyoto']}}
+  spots:{home:[473,431,'Home base, Williamsburg'],mccarren:[482.1,419,'McCarren Park'],othership:[473.8,415,'Othership Williamsburg'],mcnally:[467.8,421,'McNally Jackson Williamsburg'],tj:[461.5,425.6,"Trader Joe's Williamsburg"],domino:[457.1,431,'Domino Park'],bedford:[474.5,423,'Bedford Ave'],greenpoint:[478.3,401,'Greenpoint'],bushwick:[527.6,461,'Bushwick'],dumbo:[427.4,453.4,'DUMBO'],prospect:[456.3,539.6,'Prospect Park'],les:[427.5,424,'Lower East Side'],evillage:[437.4,407,'East Village'],soho:[404.8,413.4,'SoHo'],wvillage:[403.9,388.4,'West Village'],flowers:[423.4,370.4,'Flower District'],chelsea:[401.8,364,'Chelsea galleries'],midtown:[433.6,350.2,'Midtown'],central:[460.1,297.6,'Central Park'],met:[465.2,301.2,'The Met'],lic:[487.4,370.6,'Long Island City'],astoria:[525.3,331.2,'Astoria'],bronx:[596,158.8,'Bronx Zoo'],jfk:[745.7,577.4,'JFK'],coney:[430.7,710.2,'Coney Island']}},
+ reston:{name:'Reston',short:'Reston',you:'home',
+  spots:{home:[252,172,'Home base, Wedge Dr'],wholefoods:[132,178,'Whole Foods'],rtc:[215,212,'Reston Town Center'],anne:[300,140,'Lake Anne'],trail:[262,238,'W&OD Trail'],thoreau:[178,432,'Lake Thoreau'],audubon:[262,478,'Lake Audubon'],ingle:[338,306,'Ingle, Tysons']}}
 };
 const seedMissions=[
- ['welcome','Welcome to the Crew',"Merry Christmas. You've been recruited. First job: go to the tree and look underneath. Something's waiting for you.",'job',250,'apt','tree','','',0,'new'],
- ['dust','Dust Devil',"The vacuum has been breathing through a sock. Pull the filter, knock it clean, rinse it if it's washable, and let it dry all the way before it goes back in.",'errand',100,'apt','laundry','','',0],
- ['edge','Edge Work',"The knives are getting soft. Sharpen the set.",'errand',100,'apt','kitchen','','Do the kitchen scissors too',25],
- ['bath','Hot Water',"Run me a bath.",'errand',150,'apt','bath','','Candles too',50],
- ['steam','Steam Room',"The floors need the full treatment. Steam every room, the hallway too.",'job',250,'apt','living','',"Move the furniture, don't go around it",50],
- ['light','Let There Be Light',"The hallway has been dark too long. Mount the light.",'job',300,'apt','hall','','Level on the first try',50],
- ['clean','Clean Sweep',"Clean the apartment, top to bottom.",'job',300,'apt','entry','','Under the couch too',50],
- ['bed','King of the Castle',"Order the king-size bed frame and new bedding. Measure first.",'job',300,'apt','bed','','Bedding I would have picked myself',50],
- ['story','Bedtime Story',"Read me a chapter out loud tonight. This job comes back every night.",'errand',75,'apt','bed','','Do the voices',25,'active',1],
- ['book','The Last Page',"Read me a whole book, start to finish. Pays when we close it.",'job',400,'apt','couch','','Pick a book you think I will love',100],
- ['flowers','Petal Pusher',"Buy flowers and arrange them at home. Surprise me with the colors.",'errand',150,'city','flowers','',"Arrange them, don't just drop them in a vase",50],
- ['popin','Pop-In',"When I say pop-in, we pop into a store. No sighing, no checking the time, full enthusiasm. This job comes back every time.",'errand',75,'city','bedford','','Find something for yourself too',25,'active',1],
- ['japan','The Japan Job',"Tokyo, Kyoto, a ryokan in the mountains. Book what needs booking before it's gone.",'heist',500,'japan','tokyo','2027-01-15','Find one place I never would have found',100],
- ['date','After Hours',"Plan a date night. Pick the place, make the reservation, tell me only what to wear.",'heist',500,'city','wvillage','','Somewhere we have never been',100],
- ['day','Twenty-Four Hours',"Plan the perfect day, morning to night. I don't lift a finger.",'heist',750,'city','central','','Zero questions asked of me',100]
+ ['treat',"Sweet Tooth","First job. Take me to Whole Foods for a treat. We go together, I pick mine, you carry the bag.",'errand',100,'reston','wholefoods','',"Get yourself a treat too",25,'new'],
+ ['workout',"Sweat Equity","Work out with me. We train together, nobody quits early. This one comes back every time.",'errand',100,'reston','home','',"Do a guided workout class online",50,'active',1],
+ ['stim',"Stimulus Package","Stim walk. Take me around Reston Town Center and let's see what people are up to. This one comes back every time.",'errand',100,'reston','rtc','',"Get a seasonal beverage or treat",25,'active',1],
+ ['ingle',"Prime Cut","Bonus job. Take me to lunch at Ingle, the Korean steakhouse in Tysons. Lunch runs 11 to 2:30, so don't be late.",'job',250,'reston','ingle','',"Book the table before I ask",50,'active'],
+ ['coffee',"Bean There","Coffee walk. Pick a cafe and get a morning brew. This one comes back every time.",'errand',100,'reston','anne','',"Take the long way around the lake",25,'active',1],
+ ['dust',"Dust Devil","The vacuum has been breathing through a sock. Pull the filter, clean it, and let it dry all the way before it goes back in.",'errand',100,'apt','hall','',"",0,'active'],
+ ['edge',"Edge Work","The knives are getting soft. Sharpen the set.",'errand',150,'apt','kitchen','',"Do the kitchen scissors too",25,'active'],
+ ['bath',"Hot Water","Run me a bath.",'errand',100,'apt','bath','',"Candles too",50,'active'],
+ ['steam',"Steam Room","The floors need the full treatment. Steam every room, the hallway too.",'job',250,'apt','living','',"",0,'active'],
+ ['light',"Let There Be Light","The hallway has been dark too long. Mount the light.",'job',300,'apt','hall','',"Level on the first try",50,'active'],
+ ['clean',"Clean Sweep","Clean the apartment, top to bottom.",'job',300,'apt','entry','',"Finish with lighting some incense",50,'active'],
+ ['bed',"King of the Castle","Order the king-size bed frame and new bedding. Measure first.",'job',300,'apt','bed','',"Under bed storage",50,'active'],
+ ['story',"Bedtime Story","Read me a chapter out loud tonight. This job comes back every night.",'errand',40,'apt','bed','',"Do the voices",25,'active',1],
+ ['book',"The Last Page","Read me a whole book, start to finish. Pays when we close it.",'job',500,'apt','bed','',"Pick a book you think we'll love",100,'active'],
+ ['plants',"Plant Doctor","Give the plants a wash in the shower. Gentle water, let them drain before they go back.",'errand',150,'apt','bath','',"Pick off the dead leaves too",25,'active'],
+ ['movie',"Premiere Night","Pick the movie, then theme the whole night around it. Snacks, drinks, lighting, outfits if it calls for it. I just show up.",'job',250,'apt','couch','',"Dinner to match the movie",50,'active'],
+ ['massage',"Pressure Point","A 15-minute back massage. This job comes back every time.",'errand',50,'apt','couch','',"No asking if it's been 15 minutes yet",25,'active',1],
+ ['japan',"The Japan Job","Tokyo and Kyoto sights and eats. Book what needs booking before it's booked up.",'job',400,'apt','living','2027-01-15',"Go to a cafe to work on this",100,'active'],
+ ['flowers',"Petal Pusher","Pick up flowers at Trader Joe's and arrange them at home. Surprise me with the colors.",'errand',150,'city','tj','',"Arrange them, don't just drop them in a vase",50,'active'],
+ ['books',"Shelf Life","Take me to McNally Jackson and browse books with me. No rushing, every section counts.",'errand',100,'city','mcnally','',"Show me what you find inspiring or interesting",25,'active'],
+ ['bridge',"Over the Bridge","Walk me across the Williamsburg Bridge, then we bop around the Lower East Side for pop-ins. Snacks are part of the job.",'job',250,'city','les','',"Walk back over the bridge too",50,'active'],
+ ['window',"Eyes Only","Window shopping in SoHo. We look at displays, we point, we plan. Nobody has to buy anything.",'errand',150,'city','soho','',"Point out one thing you think I'd love",25,'active'],
+ ['sauna',"Fire and Ice","Come with me to Othership. Sauna, cold plunge, repeat. This one comes back every time while I have a membership.",'job',150,'city','othership','',"Stay in the cold plunge longer than me",50,'active',1],
+ ['date',"After Hours","Plan a date night. Pick the place, make the reservation, tell me only what to wear.",'heist',500,'city','wvillage','',"Somewhere we have never been",100,'active'],
+ ['day',"Twenty-Four Hours","Plan the perfect day, morning to night. I don't lift a finger.",'heist',750,'city','domino','',"Zero questions asked of me",100,'active']
 ];
-const seedRewards=[['r1','Three hours to paint, I handle dinner',300,3],['r2','New brushes or paint, your pick',400,0],['r3','Breakfast in bed',250,0],['r4','I sit for a portrait',600,2],['r5','Gallery day, you plan it',500,0],['r6','A full Saturday in the studio, no plans',900,8]];
-function seed(){return{v:DATA_V,cash:0,earned:0,respect:0,dodged:0,heat:[],way:null,map:'apt',
+const seedRewards=[['r1',"Three hours to paint, I handle dinner",300,3],['r3',"Sketch date at a park or a museum",350,0,1],['r2',"Trip to the art store for new materials",400,0],['r8',"Craft night in: we spend the evening being creative",400,0],['r5',"Gallery day",500,0,1],['r7',"Content day: I take all the content for a painting (photos, editing, posting)",500,0],['r4',"I sit for a portrait",750,2,1],['r6',"A full Saturday or Sunday in the studio, no plans",1200,8],['r9',"The grail: a weekend upstate to paint",4000,16,1]];
+function seed(){return{v:DATA_V,cash:0,earned:0,respect:0,dodged:0,heat:[],way:null,map:'reston',
  missions:seedMissions.map(a=>({id:a[0],title:a[1],brief:a[2],tier:a[3],pay:a[4],map:a[5],spot:a[6],due:a[7]||null,bonus:a[8]||'',bonusPay:a[9]||0,status:a[10]||'active',repeat:!!a[11],count:0,icon:DEFICON[a[0]],got:Date.now()})),
- rewards:seedRewards.map(a=>({id:a[0],title:a[1],price:a[2],hours:a[3]})),owned:[]}}
+ rewards:seedRewards.map(a=>({id:a[0],title:a[1],price:a[2],hours:a[3],once:!!a[4]})),owned:[]}}
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.missions)||S.v!==DATA_V)S=seed();
 
-if(window.claude?.hot?.data?.missions)S=window.claude.hot.data;
+if(window.claude?.hot?.data?.missions&&window.claude.hot.data.v===DATA_V)S=window.claude.hot.data;
+if(!Array.isArray(S.rewards))S.rewards=seed().rewards;if(!Array.isArray(S.owned))S.owned=[];if(!Array.isArray(S.heat))S.heat=[];if(!MAPS[S.map])S.map='reston';
+{const ids=new Set(seedRewards.map(a=>a[0]));S.rewards=S.rewards.filter(r=>ids.has(r.id)||/^r[0-9a-z]{6,}$/.test(r.id));seedRewards.forEach(a=>{const r=S.rewards.find(x=>x.id===a[0]);if(r)Object.assign(r,{title:a[1],price:a[2],hours:a[3],once:!!a[4]});else S.rewards.push({id:a[0],title:a[1],price:a[2],hours:a[3],once:!!a[4]})});S.rewards.sort((a,b)=>a.price-b.price)}
+S.missions=S.missions.filter(m=>!(m.title==='Pop-In'&&m.spot==='bedford'&&m.status!=='done'));if(S.way&&!S.missions.some(m=>m.id===S.way))S.way=null;
+{ // keep built-in missions in step with the current list, without touching finished ones or ones A. sent
+ const sd=seed().missions,ids=new Set(sd.map(m=>m.id));
+ S.missions=S.missions.filter(m=>!(m.status!=='done'&&!ids.has(m.id)&&!/^m[0-9a-z]{6,}$/.test(m.id)));
+ sd.forEach(n=>{const o=S.missions.find(m=>m.id===n.id);if(!o){if(n.status!=='new')S.missions.push(n)}else if(o.status!=='done')Object.assign(o,{title:n.title,brief:n.brief,tier:n.tier,pay:n.pay,map:n.map,spot:n.spot,due:n.due,bonus:n.bonus,bonusPay:n.bonusPay,repeat:n.repeat,icon:n.icon})});
+ S.missions.forEach(m=>{if(!MAPS[m.map]){m.map='apt'}if(!MAPS[m.map].spots[m.spot])m.spot=Object.keys(MAPS[m.map].spots)[0]});
+ if(S.way&&!S.missions.some(m=>m.id===S.way&&m.status==='active'))S.way=null;
+}
+{const a=seedMissions.find(x=>x[0]==='movie');if(a&&!S.missions.some(m=>m.id==='movie'))S.missions.push({id:a[0],title:a[1],brief:a[2],tier:a[3],pay:a[4],map:a[5],spot:a[6],due:null,bonus:a[8],bonusPay:a[9],status:'active',repeat:!!a[11],count:0,icon:'film',got:Date.now()})}
 window.claude?.hot?.snapshot?.(()=>S);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save. Copy a backup.')}};
 
@@ -346,6 +376,15 @@ const ICONS={
  flower:'<circle cx="12" cy="8" r="2.5"/><path d="M12 5.5c-2-4 4-4 2 0M14.5 8c4-2 4 4 0 2M9.5 8c-4-2-4 4 0 2M12 10.5V21M12 16c-2-2-5-2-6-1 1 2 4 2 6 1"/>',
  bed:'<path d="M3 19V7M3 14h18v5M21 14a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="11.5" r="1.5"/>',
  broom:'<path d="M19 3l-7 7M8.5 9.5l6 6-3 5.5-8.5-8.5z"/>',
+ bridge:'<path d="M2 16h20M4 16V9M20 16V9M4 9c3 4 13 4 16 0M8 11v5M12 12v4M16 11v5"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ flame:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 2 0-3-1-5 0-7z"/>',
+ dumbbell:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+ cake:'<path d="M5 12h14l-2 8H7zM5 12a7 5 0 0 1 14 0M12 4v3"/>',
+ box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',
+ leaf:'<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15zM5 19l8-8"/>',
+ hands:'<path d="M7 11V5a1.5 1.5 0 0 1 3 0v5M10 9V4a1.5 1.5 0 0 1 3 0v5M13 9V5a1.5 1.5 0 0 1 3 0v6c0 5-2 9-6 9-3 0-5-2-6-5l-1-3a1.5 1.5 0 0 1 3-1l1 2"/>',
+ film:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
  book:'<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5zM12 6v14.5"/>'
 };
 const iconOf=m=>ICONS[m.icon]?m.icon:(DEFICON[m.id]||(m.tier==='heist'?'star':'heart'));
@@ -361,19 +400,20 @@ function grid(r,o){
 const lbl=(x,y,t,a='middle',sz=13,w=700)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="'Barlow Condensed',Barlow,sans-serif" font-weight="${w}" font-size="${sz}" fill="${C.navy}" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(t)}</text>`;
 const r_=(x,y,w,h,f=C.bld,o=.8,rx=1.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" opacity="${o}"/>`;
 function aptBase(){
- const M=MAPS.apt;let g=`<rect x="-300" y="-300" width="1000" height="1160" fill="${C.ave}"/>`;
- M.blocks.forEach(b=>{g+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="3" fill="${C.land}"/>`});
- // furniture as building footprints
- g+=r_(26,100,14,160)+r_(26,56,20,26)+r_(64,180,30,44,C.bld,.6);                 // kitchen counters, fridge, island
- g+=r_(120,196,58,26,'#c9d6f0',1,8)+r_(120,196,58,26,'none')+r_(122,250,20,14)+r_(160,250,16,18,C.bld,.8,6); // tub, sink, toilet
- g+=`<rect x="120" y="196" width="58" height="26" rx="8" fill="none" stroke="${C.bld}" stroke-width="2"/>`;
- g+=r_(198,200,52,74,C.land2,1,4);                                               // hallway runner
- g+=`<path d="M254 36V70A34 34 0 0 1 220 36Z" fill="${C.land2}" stroke="${C.navy}" stroke-width="1.5" opacity=".9"/>`+r_(190,100,30,12); // front door swing, shoe rack
- g+=r_(270,262,13,13)+r_(285,262,13,13);                                         // washer, dryer
- g+=r_(36,446,120,30,C.bld,.85,6)+r_(64,402,60,24,C.bld,.55,4)+r_(40,302,96,10)+r_(170,470,70,40,C.land2,1,6); // sofa, coffee table, TV, rug
- g+=`<circle cx="222" cy="345" r="16" fill="${C.park}"/><circle cx="222" cy="345" r="10" fill="${C.park2}"/>`;      // the tree
- g+=r_(292,390,70,86,C.bld,.85,4)+r_(296,394,28,14,'#fff',.8,4)+r_(330,394,28,14,'#fff',.8,4)+r_(274,392,14,14)+r_(366,392,10,14)+r_(274,306,60,14); // king bed, pillows, nightstands, dresser
- M.blocks.forEach(b=>{const L=b[4],out=b[5]==='out';L.forEach((t,i)=>{g+=out?lbl(b[0]+b[2]+6,b[1]+20+i*16,t,'start',14):lbl(b[0]+7,b[1]+20+i*16,t,'start',b[2]<80?13:15)})});
+ const pt=(x,y)=>{const a=AP(x,y);return a[0]+' '+a[1]};
+ const P=pts=>'M'+pts.map(p=>pt(p[0],p[1])).join('L')+'Z';
+ const R=(x1,y1,x2,y2,f=C.bld,o=.85,rx=1.5,ex='')=>{const a=AP(x1,y1),b=AP(x2,y2);return `<rect x="${a[0]}" y="${a[1]}" width="${(b[0]-a[0]).toFixed(1)}" height="${(b[1]-a[1]).toFixed(1)}" rx="${rx}" fill="${f}" opacity="${o}" ${ex}/>`};
+ const L=(x,y,t,sz=11)=>{const a=AP(x,y);return lbl(a[0],a[1],t,'middle',sz)};
+ let g=`<defs><pattern id="pa" width="44" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="44" height="15" fill="${C.land}"/><rect x="4" y="3.5" width="15" height="8" fill="${C.bld}" opacity=".7"/><rect x="23" y="3.5" width="16" height="8" fill="${C.bld}" opacity=".45"/><path d="M0 0H44" stroke="${C.st}" stroke-width="1.6"/><path d="M0 0V15" stroke="${C.ave}" stroke-width="3.4"/></pattern></defs><rect x="-600" y="-600" width="1600" height="1760" fill="url(#pa)"/>`;
+ const rooms=[P([[71,43],[355,43],[355,608],[789,608],[789,1195],[71,1195]]),P([[797,43],[1081,43],[1081,733],[1360,733],[1360,1195],[797,1195]]),P([[395,337],[789,337],[789,595],[395,595]])];
+ g+=rooms.map(d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>`).join('')+rooms.map(d=>`<path d="${d}" fill="none" stroke="${C.ave}" stroke-width="10" stroke-linejoin="round"/>`).join('');
+ g+=rooms.map(d=>`<path d="${d}" fill="#c3c9e7"/>`).join('');
+ g+=R(85,72,155,532)+R(269,72,340,532);                                   // kitchen counters
+ g+=R(471,350,715,425,'#9fc3ee',1,5,`stroke="#fff" stroke-width="1.5"`)+R(455,443,513,518)+R(455,533,540,580); // tub, toilet, sink
+ g+=R(94,642,165,758,'#e9a3c4',1,1.5,`stroke="#fff" stroke-width="1"`);   // art station
+ g+=R(103,796,119,1042)+R(372,796,514,1042,C.bld,.6)+R(624,796,766,1123); // TV, coffee table, sofa
+ g+=R(976,815,1331,1097)+R(1262,854,1308,930,'#fff',.9)+R(1262,966,1308,1042,'#fff',.9); // bed, pillows
+ g+=L(213,150,'Kitchen Quarter')+L(640,578,'The Baths')+L(939,80,'Hallway Heights')+L(430,700,'Living District',12)+L(1180,790,'The Hideout')+L(130,628,'The Studio',10);
  return g;
 }
 let cityCache='';
@@ -393,6 +433,29 @@ function cityBase(){
 }
 const BORO=[[447,330,'Manhattan'],[493,575,'Brooklyn'],[682,430,'Queens'],[591,175,'The Bronx'],[182,690,'Staten Island']];
 const HOODS=[[480.6,439,'Williamsburg'],[482.1,398,'Greenpoint'],[532.9,466,'Bushwick'],[429.8,429,'Lower East Side'],[436.6,405,'East Village'],[408.6,412,'SoHo'],[401.8,389,'West Village'],[407.8,367,'Chelsea'],[430.6,346,'Midtown'],[474.5,313,'Upper East Side'],[494.2,372,'Long Island City'],[527.6,328,'Astoria'],[427.5,454,'DUMBO']];
+function restonBase(){
+ const r=rng(21);let g=`<rect x="-300" y="-300" width="1000" height="1160" fill="${C.land}"/>`;
+ const blob=(x,y,w,h,f)=>`<path d="M${x-w} ${y}C${x-w} ${y-h} ${x-w*.2} ${y-h*1.2} ${x+w*.3} ${y-h*.8}S${x+w} ${y-h*.2} ${x+w} ${y+h*.2}S${x+w*.2} ${y+h} ${x-w*.3} ${y+h*.8}S${x-w} ${y+h*.4} ${x-w} ${y}Z" fill="${f}"/>`;
+ g=`<rect x="-600" y="-600" width="1600" height="1760" fill="${C.land}"/>`;
+ for(let cx=-200;cx<620;cx+=74)for(let cy=-200;cy<780;cy+=64){
+  if(cx>130&&cx<270&&cy>160&&cy<250)continue;
+  const x=cx+r()*10,y=cy+r()*10,rx=20+r()*8,ry=13+r()*6;
+  g+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${C.st}" stroke-width="1.8"/><path d="M${(x+rx).toFixed(1)} ${y.toFixed(1)}h20" stroke="${C.st}" stroke-width="1.8"/>`;
+  for(let a=0;a<12;a++){const t=a/12*Math.PI*2,c=Math.cos(t),sn=Math.sin(t);
+   if(r()<.8)g+=`<rect x="${(x+c*(rx+5)-2.5).toFixed(1)}" y="${(y+sn*(ry+5)-2).toFixed(1)}" width="5" height="4" fill="${C.bld}" opacity=".75"/>`;
+   if(a%2&&r()<.7)g+=`<rect x="${(x+c*(rx-5)-2.5).toFixed(1)}" y="${(y+sn*(ry-5)-2).toFixed(1)}" width="5" height="4" fill="${C.bld}" opacity=".6"/>`}
+ }
+ [[70,150,50,36],[352,370,52,46],[92,505,58,38],[345,35,44,28],[38,318,34,38],[250,335,36,26],[120,20,40,24],[-60,420,60,50],[470,170,60,50]].forEach(b=>{g+=blob(b[0],b[1],b[2],b[3],C.park)+blob(b[0]+4,b[1],b[2]*.55,b[3]*.55,C.park2)});
+ g+=`<g transform="rotate(-8 200 210)"><rect x="160" y="185" width="90" height="48" fill="${C.land}"/>`;for(let x=160;x<=250;x+=15)g+=`<path d="M${x} 185V233" stroke="${C.ave}" stroke-width="2"/>`;for(let y=185;y<=233;y+=8)g+=`<path d="M160 ${y}H250" stroke="${C.st}" stroke-width="1"/>`;for(let i=0;i<22;i++)g+=`<rect x="${162+(i%6)*15}" y="${187+Math.floor(i/6)*8+1}" width="${8+r()*4}" height="5" fill="${C.bld}" opacity=".8"/>`;g+='</g>';
+ const lake=(x,y,w,h)=>`<path d="M${x-w} ${y}C${x-w} ${y-h} ${x-w*.2} ${y-h*1.2} ${x+w*.3} ${y-h*.8}S${x+w} ${y-h*.2} ${x+w} ${y+h*.2}S${x+w*.2} ${y+h} ${x-w*.3} ${y+h*.8}S${x-w} ${y+h*.4} ${x-w} ${y}Z" fill="${C.water}" stroke="${C.coast}" stroke-width="4"/>`;
+ g+=lake(300,128,34,16)+lake(178,420,40,20)+lake(262,466,30,18);
+ g+=`<path d="M-50 222C100 232 250 250 450 238" stroke="#b49a6a" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>`;
+ const road=(d,w)=>`<path d="${d}" stroke="#fff" stroke-width="${w+2.5}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${C.ave}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+ g+=road('M-50 95C150 85 250 92 450 80',4)+road('M-50 420C60 400 120 395 180 452S320 500 450 470',3.5)+road('M180 -50C176 150 192 350 186 610',4)+road('M292 -50C286 200 300 400 295 610',4);
+ g+=road('M-50 262C100 252 300 258 450 248',10)+`<path d="M-50 262C100 252 300 258 450 248" stroke="#e6c97a" stroke-width="1.2" stroke-dasharray="8 6" fill="none"/>`;
+ g+=lbl(290,276,'Dulles Toll Rd','middle',12)+lbl(192,390,'Reston Pkwy','start',12)+lbl(290,330,'Wiehle Ave','end',12)+lbl(60,84,'Baron Cameron Ave','start',12);
+ return g+Object.values(MAPS.reston.spots).map(s=>lbl(s[0],s[1]+18,s[2],'middle',13)).join('');
+}
 function japanBase(r){
  const isle='M40 470C90 430 140 420 180 380C220 340 250 300 270 250C290 200 320 150 360 90L382 112C352 172 332 232 312 292C292 352 252 402 202 442C152 482 102 502 60 512Z';
  let g=`<defs><clipPath id="isle"><path d="${isle}"/></clipPath></defs><rect x="-300" y="-300" width="1000" height="1160" fill="${C.water}"/><path d="${isle}" fill="${C.land}" stroke="${C.coast}" stroke-width="9" stroke-linejoin="round"/>`;
@@ -409,26 +472,27 @@ function pin(m,x,y,sel,k){
  <g transform="translate(-8 -32) scale(.67)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[iconOf(m)]}</g>
  <circle cx="13" cy="-38" r="7.5" fill="${T.col}" stroke="#fff" stroke-width="1.5"/><text x="13" y="-34.5" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="10" fill="${C.navy}">${m.repeat?'↻':'$'}</text></g>`;
 }
-/* view: city map pans and zooms; the others are fixed */
-const VIEW={x:452,y:395,w:150};
+/* view: every map pans and zooms */
+const VIEWS={apt:{d:[200,290,380],b:[400,560],z:[110,520]},city:{d:[442,402,104],b:[894,900],z:[28,900]},reston:{d:[218,190,320],b:[400,560],z:[120,620]}};
+for(const k in VIEWS){const v=VIEWS[k];v.x=v.d[0];v.y=v.d[1];v.w=v.d[2]}
 let sel=null;
+const curV=()=>VIEWS[S.map]||VIEWS.apt;
 function vb(){
- const svg=$('#map'),cw=svg.clientWidth||390,ch=svg.clientHeight||650;
- if(S.map!=='city')return{x:0,y:0,w:400,h:560,k:Math.max(400/cw,560/ch)*(S.map==='apt'?1:Math.min(400/cw,560/ch)/Math.max(400/cw,560/ch)),cw,ch};
- VIEW.w=Math.max(28,Math.min(900,VIEW.w));VIEW.x=Math.max(0,Math.min(894,VIEW.x));VIEW.y=Math.max(0,Math.min(900,VIEW.y));
- const h=VIEW.w*ch/cw;return{x:VIEW.x-VIEW.w/2,y:VIEW.y-h/2,w:VIEW.w,h,k:VIEW.w/cw,cw,ch};
+ const svg=$('#map'),cw=svg.clientWidth||390,ch=svg.clientHeight||650,v=curV();
+ v.w=Math.max(v.z[0],Math.min(v.z[1],v.w));v.x=Math.max(0,Math.min(v.b[0],v.x));v.y=Math.max(0,Math.min(v.b[1],v.y));
+ const h=v.w*ch/cw;return{x:v.x-v.w/2,y:v.y-h/2,w:v.w,h,k:v.w/cw,cw,ch};
 }
 function drawMap(){
  const k=S.map,svg=$('#map');
- svg.setAttribute('preserveAspectRatio',k==='apt'?'xMidYMid meet':'xMidYMid slice');
- $('#v-map').style.background=k==='apt'?C.ave:k==='japan'?C.water:C.water;
- svg.innerHTML=`<g id="base">${k==='apt'?aptBase():k==='city'?cityBase():japanBase(rng(5))}</g><g id="over"></g>`;
- $('#zoom').classList.toggle('hide',k!=='city');
+ svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+ $('#v-map').style.background=k==='city'?C.water:C.land;
+ svg.innerHTML=`<g id="base">${k==='apt'?aptBase():k==='city'?cityBase():k==='reston'?restonBase():japanBase(rng(5))}</g><g id="over"></g>`;
+ $('#zoom').classList.toggle('hide',!!sel);
  $('#zone').textContent=MAPS[k].name;
  $('#tabs').innerHTML=Object.entries(MAPS).map(([key,v])=>{const n=S.missions.filter(m=>m.status==='active'&&m.map===key).length;return `<button data-map="${key}" aria-pressed="${key===k}">${v.short}${n?`<i>${n}</i>`:''}</button>`}).join('');
  drawOver();
 }
-function route(a,b,ang){ // street-aligned L between two points
+function streetPath(a,b,ang){ // street-aligned L between two points
  const t=ang*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
  const rot=(p,d)=>[p[0]*c+d*p[1]*s,-d*p[0]*s+p[1]*c];
  const A=rot(a,1),B=rot(b,1),m=rot([B[0],A[1]],-1);return `M${a[0]} ${a[1]}L${m[0]} ${m[1]}L${b[0]} ${b[1]}`;
@@ -436,7 +500,7 @@ function route(a,b,ang){ // street-aligned L between two points
 function drawOver(){
  const k=S.map,M=MAPS[k],V=vb(),svg=$('#map');
  svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);
- const K=k==='city'?V.k:1,city=k==='city';
+ const K=V.k,city=k==='city';
  const gl=document.getElementById('gridlayer');if(gl)gl.style.opacity=V.w>420?0:V.w>260?.5:1;
  const act=S.missions.filter(m=>m.status==='active'&&m.map===k);
  const pos={},by={};act.forEach(m=>{(by[m.spot]=by[m.spot]||[]).push(m)});
@@ -447,42 +511,42 @@ function drawOver(){
   if(V.w>110)g+=BORO.map(h=>`<g transform="translate(${h[0]} ${h[1]}) scale(${K})">${lbl(0,0,h[2],'middle',20)}</g>`).join('');
  }
  const you=M.youAt||(M.you&&M.spots[M.you]),w=S.way&&pos[S.way];
- if(w&&you){const d=route(you,w,city?29:0);g+=`<path d="${d}" stroke="#fff" stroke-width="${10*K}" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="#d9468a" stroke-width="${6*K}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`}
+ if(w&&you){const d=city&&w[0]<440&&w[1]>300?`M${you[0]} ${you[1]}L463.9 437L432.1 426.4`+streetPath([432.1,426.4],w,29).replace(/^M[^L]+/,''):streetPath(you,w,city?29:0);g+=`<path d="${d}" stroke="#fff" stroke-width="${10*K}" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="#d9468a" stroke-width="${6*K}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`}
  if(you)g+=`<g transform="translate(${you[0]} ${you[1]}) scale(${K})"><circle r="13" fill="#fff" opacity=".7"/><path d="M0-10L8 8L0 3L-8 8Z" fill="${C.navy}" stroke="#fff" stroke-width="1.5"/></g>`;
  g+=act.sort((a,b)=>pos[a.id][1]-pos[b.id][1]).map(m=>pin(m,pos[m.id][0],pos[m.id][1],m.id===sel,K)).join('');
  $('#over').innerHTML=g;
  $('#hint').textContent=act.length?'':'All clear here. A. will call.';
  if(sel&&!act.some(m=>m.id===sel))callout(null);
 }
-function zoomAt(px,py,f){const V=vb();const wx=V.x+px/V.cw*V.w,wy=V.y+py/V.ch*V.h;VIEW.w*=f;const nw=Math.max(28,Math.min(900,VIEW.w)),nh=nw*V.ch/V.cw;VIEW.x=wx-(px/V.cw-.5)*nw;VIEW.y=wy-(py/V.ch-.5)*nh;drawOver()}
-function focus(m){if(m.map==='city'){const s=MAPS.city.spots[m.spot];if(s){VIEW.x=s[0];VIEW.y=s[1]+VIEW.w*.15;}}}
+function zoomAt(px,py,f){const V=vb(),v=curV();const wx=V.x+px/V.cw*V.w,wy=V.y+py/V.ch*V.h;v.w*=f;const nw=Math.max(v.z[0],Math.min(v.z[1],v.w)),nh=nw*V.ch/V.cw;v.x=wx-(px/V.cw-.5)*nw;v.y=wy-(py/V.ch-.5)*nh;drawOver()}
+function focus(m){const v=VIEWS[m.map],s=MAPS[m.map]&&MAPS[m.map].spots[m.spot];if(v&&s){v.x=s[0];v.y=s[1]+v.w*.15}}
 {
  const svg=$('#map'),pts=new Map();let moved=0,last=null;
  const mid=()=>{const a=[...pts.values()];return a.length>1?[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])]:[a[0][0],a[0][1],0]};
- svg.addEventListener('pointerdown',e=>{if(S.map!=='city')return;pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=mid()});
+ svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=mid()});
  window.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const m=mid(),r=svg.getBoundingClientRect(),V=vb();
   const dx=m[0]-last[0],dy=m[1]-last[1];moved+=Math.abs(dx)+Math.abs(dy);
-  VIEW.x-=dx*V.k;VIEW.y-=dy*V.k;
+  const v=curV();v.x-=dx*V.k;v.y-=dy*V.k;
   if(pts.size>1&&last[2]&&m[2]){zoomAt(m[0]-r.left,m[1]-r.top,last[2]/m[2]);moved+=10}else drawOver();
   last=m;
  });
  const up=e=>{pts.delete(e.pointerId);if(pts.size)last=mid()};
  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
- svg.addEventListener('wheel',e=>{if(S.map!=='city')return;e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY>0?1.18:1/1.18)},{passive:false});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY>0?1.18:1/1.18)},{passive:false});
  svg.addEventListener('click',e=>{if(moved>8){moved=0;return}const b=e.target.closest('.blip');callout(b?b.dataset.id:null)},true);
  $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const V=vb();
-  if(b.dataset.z==='in')zoomAt(V.cw/2,V.ch/2,1/1.5);else if(b.dataset.z==='out')zoomAt(V.cw/2,V.ch/2,1.5);else{VIEW.x=452;VIEW.y=395;VIEW.w=150;drawOver()}});
+  if(b.dataset.z==='in')zoomAt(V.cw/2,V.ch/2,1/1.5);else if(b.dataset.z==='out')zoomAt(V.cw/2,V.ch/2,1.5);else{const v=curV();v.x=v.d[0];v.y=v.d[1];v.w=v.d[2];drawOver()}});
  window.addEventListener('resize',()=>{if(!$('#v-map').classList.contains('hide'))drawOver()});
 }
 function callout(id){
  sel=id;const el=$('#callout');const m=id&&S.missions.find(x=>x.id===id);
- if(!m){el.classList.add('hide');sel=null;$('#zoom').classList.toggle('hide',S.map!=='city');drawOver();return}
+ if(!m){el.classList.add('hide');sel=null;$('#zoom').classList.remove('hide');drawOver();return}
  const T=TIERS[m.tier]||TIERS.job;
  el.innerHTML=`<button class="cx" data-cx aria-label="Close">×</button><div class="ch"><span class="sq">A</span><h3>${esc(m.title)}</h3></div>
  <div class="cl"><span class="plus">+${money(m.pay)}</span> studio cash · ${T.label} · ${esc(spotName(m))}${m.due?` · <span class="${late(m)?'late':''}">${late(m)?'Overdue':'Due '+fmtDay(m.due)}</span>`:''}</div>
- <p>${esc(m.brief)}</p>${m.repeat?`<div class="cb" style="color:#ff8ab8">Repeats nightly · done ${m.count||0} time${m.count===1?'':'s'} so far</div>`:''}${m.bonus?`<div class="cb">Style points: ${esc(m.bonus)} · +${money(m.bonusPay)}</div>`:''}
- <div class="crow"><button data-way="${esc(m.id)}">${S.way===m.id?'Clear waypoint':'Set waypoint'}</button><button data-finish="${esc(m.id)}" class="go">${m.repeat?'Done tonight':'Mission complete'}</button></div>`;
+ <p>${esc(m.brief)}</p>${m.repeat?`<div class="cb" style="color:#ff8ab8">Repeats · done ${m.count||0} time${m.count===1?'':'s'} so far</div>`:''}${m.bonus?`<div class="cb">Style points: ${esc(m.bonus)} · +${money(m.bonusPay)}</div>`:''}
+ <div class="crow"><button data-way="${esc(m.id)}">${S.way===m.id?'Clear waypoint':'Set waypoint'}</button><button data-finish="${esc(m.id)}" class="go">${m.repeat?'Done this time':'Mission complete'}</button></div>`;
  el.classList.remove('hide');$('#zoom').classList.add('hide');drawOver();
 }
 function hud(){
@@ -500,7 +564,8 @@ function lists(){
  $('#p-active').innerHTML=act.length?act.map(itemHTML).join(''):'<div class="empty">No open jobs. Stay by the phone.</div>';
  $('#p-done').innerHTML=done.length?done.map(itemHTML).join(''):'<div class="empty">Nothing passed yet.</div>';
  $('#p-sub').textContent=act.length?`${act.length} open job${act.length>1?'s':''}`:'Your fixer. Calls with jobs.';
- $('#s-wares').innerHTML=S.rewards.map(r=>`<div class="ware"><b>${esc(r.title)}</b><div class="meta"><span class="price">${money(r.price)}</span><button class="btn pink" data-buy="${esc(r.id)}" ${S.cash<r.price?'disabled':''}>Buy</button></div></div>`).join('');
+ const got=r=>S.owned.some(o=>o.rid===r.id);
+ $('#s-wares').innerHTML=S.rewards.map(r=>{const gone=r.once&&got(r);return `<div class="ware${r.id==='r9'?' grail':''}"><b>${esc(r.title)}</b>${r.once?`<small class="once">${gone?'Claimed':'One time only'}</small>`:''}<div class="meta"><span class="price">${money(r.price)}</span><button class="btn pink" data-buy="${esc(r.id)}" ${gone||S.cash<r.price?'disabled':''}>${gone?'Claimed':'Buy'}</button></div></div>`}).join('');
  const v=S.owned.slice().reverse();
  $('#s-vouch').innerHTML=v.length?v.map(o=>`<button class="item${o.used?' done':''}" data-v="${esc(o.id)}"><span class="dot" style="background:#f5efe4">V</span><span><b>${esc(o.title)}</b><small>${o.used?'Redeemed':'Ready to redeem'}</small></span><span></span></button>`).join(''):'<div class="empty">No vouchers yet. Pass missions, earn cash, shop.</div>';
  // stats
@@ -516,7 +581,7 @@ function lists(){
 function render(){hud();drawMap();lists()}
 
 /* ---------- sheets ---------- */
-const sheet=h=>{$('#sheet-in').innerHTML=h;$('#sheet').classList.remove('hide');$('#sheet-in').scrollTop=0};
+const sheet=h=>{$('#sheet-in').innerHTML='<button class="sx" data-close aria-label="Close">×</button>'+h;$('#sheet').classList.remove('hide');$('#sheet-in').scrollTop=0};
 const closeSheet=()=>$('#sheet').classList.add('hide');
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 function brief(id){
@@ -526,7 +591,7 @@ function brief(id){
  ${m.bonus?`<div class="bonus">Style points: ${esc(m.bonus)} · +${money(m.bonusPay)}${d&&m.bonusHit?' · Hit':''}</div>`:''}
  ${m.photo?`<img class="proof" src="${m.photo}" alt="Proof photo">`:''}
  ${d?`<p style="color:var(--mute)">Passed ${new Date(m.doneAt).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.</p><div class="row"><button class="btn ghost" data-close>Close</button></div>`
- :`<div class="row"><button class="btn ghost" data-way="${esc(m.id)}">${S.way===m.id?'Clear waypoint':'Set waypoint'}</button><button class="btn pink" data-finish="${esc(m.id)}">Mission complete</button></div>`}`);
+ :`<div class="row"><button class="btn ghost" data-close>Close</button><button class="btn ghost" data-way="${esc(m.id)}">${S.way===m.id?'Clear waypoint':'Set waypoint'}</button><button class="btn pink" data-finish="${esc(m.id)}">Mission complete</button></div>`}`);
 }
 let shot=null;
 function finish(id){
@@ -534,7 +599,7 @@ function finish(id){
  sheet(`<h2>Dead drop</h2><p style="color:var(--mute);margin:6px 0 0">Send A. proof the job is done.</p>
  <div class="row"><button class="btn ghost" id="b-shot">Add a photo (optional)</button></div><img class="proof hide" id="shot" alt="Your proof photo">
  ${m.bonus?`<label class="chk"><input type="checkbox" id="b-bonus"> Style points: ${esc(m.bonus)} (+${money(m.bonusPay)})</label>`:''}
- <div class="row"><button class="btn ghost" data-close>Not yet</button><button class="btn pink" data-submit="${esc(m.id)}">Submit to A.</button></div>`);
+ <div class="row"><button class="btn ghost" data-close>Close, not done yet</button><button class="btn pink" data-submit="${esc(m.id)}">Submit to A.</button></div>`);
 }
 function submit(id){
  const m=S.missions.find(x=>x.id===id);const hit=!!$('#b-bonus')?.checked;const pay=m.pay+(hit?m.bonusPay:0);
@@ -608,8 +673,8 @@ document.addEventListener('click',e=>{
  else if(d.way){S.way=S.way===d.way?null:d.way;const m=S.missions.find(x=>x.id===d.way);S.map=m.map;focus(m);save();closeSheet();showView('map');render();if(sel)callout(sel);toast(S.way?'Waypoint set.':'Waypoint cleared.')}
  else if(d.finish){callout(null);finish(d.finish)}
  else if(d.submit)submit(d.submit);
- else if(d.buy){const r=S.rewards.find(x=>x.id===d.buy);if(S.cash<r.price)return;S.cash-=r.price;const o={id:'v'+Date.now(),title:r.title,hours:r.hours||0,at:Date.now(),used:false};S.owned.push(o);save();render();voucher(o.id)}
- else if(d.v)voucher(d.v);
+ else if(d.buy){const r=S.rewards.find(x=>x.id===d.buy);if(!r||S.cash<r.price||(r.once&&S.owned.some(o=>o.rid===r.id)))return;S.cash-=r.price;const o={id:'v'+Date.now(),rid:r.id,title:r.title,hours:r.hours||0,at:Date.now(),used:false};S.owned.push(o);save();render();voucher(o.id)}
+ else if(d.v&&!t.closest('#nav'))voucher(d.v);
  else if(d.use){S.owned.find(x=>x.id===d.use).used=true;save();render();closeSheet();toast('Redeemed. Enjoy it.')}
  else if(t.id==='b-shot')$('#photo').click();
  else if(t.id==='code-go'){if(importCode($('#code-in').value)){if($('#call').classList.contains('hide'))closeSheet();else closeSheet()}}
@@ -658,6 +723,7 @@ function route(){
 window.addEventListener('hashchange',route);
 render();
 $('#tip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+$('#splash').style.backgroundImage=`url(img/hero${1+Math.floor(Math.random()*2)}.jpg)`;
 if(decodeURIComponent(location.hash.slice(1))!=='fixer')$('#splash').classList.remove('hide');
 const go=()=>{if($('#splash').classList.contains('hide'))return;$('#splash').classList.add('hide');nextCall()};
 $('#splash').addEventListener('click',go);
