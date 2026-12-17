@@ -1,6 +1,6 @@
 // Grand Theft Easel: offline support.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'gte-v2';
+const VERSION = 'gte-v3';
 const FILES = [
   './',
   'index.html',
@@ -14,7 +14,10 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/apple-touch-icon.png',
+  'img/anna.jpg',
+  'img/hero1.jpg',
+  'img/hero2.jpg'
 ];
 
 self.addEventListener('install', e => {
