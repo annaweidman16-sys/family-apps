@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grand Theft Easel</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#171b2b">
@@ -41,24 +41,24 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0}
 
 <style>
 #app{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
-.view{position:relative;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+.view{position:relative;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
 #v-map{padding:0;overflow:hidden;background:var(--street)}
 #map{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-.zoom{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);display:grid;gap:8px}.zoom button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1f2438ee;color:#fff;border:1px solid #ffffff30}.zoom svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.hud{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;text-align:right;pointer-events:none}
+.zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 112px);display:grid;gap:8px}.zoom button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1f2438ee;color:#fff;border:1px solid #ffffff30}.zoom svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;text-align:right;pointer-events:none}
 .cash{font-family:var(--hd);font-size:34px;color:var(--cash);line-height:1;text-shadow:0 2px 0 #000,0 0 2px #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
 .stars{font-size:22px;letter-spacing:2px;color:#ffffff38;text-shadow:0 1px 2px #000;margin-top:2px}
 .stars b{color:var(--gold);font-weight:400}
 .stars.hot b{color:var(--red);animation:flash .8s steps(2) infinite}
 @keyframes flash{50%{color:#4aa8ff}}
 .rank{font-size:14px;color:var(--ink);text-shadow:0 1px 3px #000;font-weight:600}
-.zone{position:absolute;left:14px;top:calc(max(14px,env(safe-area-inset-top)) + 24px);font-family:var(--hd);font-size:30px;color:var(--ink);text-shadow:0 2px 6px #000;pointer-events:none;opacity:.92}
+.zone{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);font-family:var(--hd);font-size:30px;color:var(--ink);text-shadow:0 2px 6px #000;pointer-events:none;opacity:.92}
 .tabs{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;overflow-x:auto}
 .tabs button:first-child{margin-left:auto}.tabs button:last-child{margin-right:auto}
 .tabs button{flex:none;display:inline-flex;align-items:center;justify-content:center;background:#1f2438ee;color:#fff;border:1px solid var(--line);border-radius:22px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
 .tabs button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:#fff;box-shadow:0 2px 8px #0005}
 .tabs i{font-style:normal;line-height:20px;background:var(--pink);color:#fff;border-radius:10px;padding:0 7px;margin-left:6px;font-size:13px}
-.hint{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));max-width:52%;font-size:14px;color:var(--mute);text-shadow:0 1px 3px #000;pointer-events:none}
+.hint{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 52px);max-width:52%;font-size:14px;color:var(--mute);text-shadow:0 1px 3px #000;pointer-events:none}
 .blip{cursor:pointer}
 .blip .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.3);opacity:0}}
@@ -75,8 +75,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0}
 .callout .cx{position:absolute;right:6px;top:4px;width:44px;height:44px;color:#fff;font-size:26px}
 .hint{color:#1f2438;text-shadow:0 0 3px #fff,0 0 6px #fff;font-weight:600}
 .blip .pulse{animation-name:gpulse}@keyframes gpulse{from{transform:scale(1);opacity:.5}to{transform:scale(3);opacity:0}}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#141828;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{display:grid;justify-items:center;gap:2px;padding:8px 0 6px;min-height:56px;font-size:13px;font-weight:600;color:var(--mute)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:#141828;border-top:1px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom,0px),16px)}
+nav button{display:grid;justify-items:center;align-content:center;gap:3px;padding:12px 0 8px;min-height:62px;font-size:13px;font-weight:600;color:var(--mute)}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=true]{color:var(--pink)}
 </style>
@@ -129,13 +129,15 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
   </section>
 
 <style>
-.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
-.ware{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:space-between}
-.ware b{font-size:18px;line-height:1.3}
+.shopgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ware{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;display:grid;gap:10px;align-content:space-between}
+.ware b{font-size:15px;line-height:1.3}
 .ware .once{color:var(--gold);font-weight:700;font-size:13px;margin-top:-4px}
 .ware.grail{grid-column:1/-1;background:linear-gradient(135deg,#3a2a12,#1f2438);border-color:var(--gold)}.ware.grail .price{color:var(--gold)}
-.ware .price{font-family:var(--hd);font-size:26px;color:var(--cash)}
-.ware .meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ware .price{font-family:var(--hd);font-size:24px;color:var(--cash)}
+.ware .meta{display:grid;gap:8px}
+.ware .meta .btn{width:100%;min-height:44px;padding:8px}
 .lede{color:var(--mute);margin:0 0 16px}
 </style>
   <section class="view hide" id="v-shop">
@@ -167,7 +169,7 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
     <p class="lede">Your progress lives on this phone. Copy a backup now and then and keep it in Notes.</p>
     <div class="row" style="margin-top:0"><button class="btn ghost" id="b-backup">Copy backup</button><button class="btn ghost" id="b-restore">Restore</button></div>
     <div id="inst" class="hide"><h2 class="sec">Home screen</h2><p class="lede" id="inst-t"></p><div class="row" style="margin-top:0"><button class="btn ghost hide" id="b-inst">Add to home screen</button></div></div>
-    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 11:35 AM</div>
+    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 11:45 AM</div>
   </section>
 
 <style>
@@ -266,9 +268,9 @@ textarea{min-height:96px;resize:vertical}
 #splash .tap{margin-top:18px;opacity:.75;font-size:15px}
 .voucher{background:#f5efe4;color:#2a1a20;border-radius:16px;padding:22px;text-align:center;border:3px dashed var(--pink)}
 .voucher b{font-family:var(--hand);font-size:34px;line-height:1.1;display:block;margin:8px 0}
-#toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#0b1417f2;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);z-index:40;background:#0b1417f2;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center}
 </style>
-<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 11:35 AM</span></div></div></div>
+<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 11:45 AM</span></div></div></div>
 <div class="ov hide" id="call"><div><div class="av" id="c-av"><img src="img/anna.jpg" alt="A." onerror="this.replaceWith('A.')"></div><h2>A. is calling</h2><p id="c-sub">New job</p><div class="callbtns"><button id="c-no"><span style="background:#e23b3b">Lay low</span>Decline</button><button id="c-yes"><span style="background:#2fbf5b">Accept</span>Answer</button></div></div></div>
 <div class="ov hide" id="sheet"><div class="sheet" id="sheet-in"></div></div>
 <div class="ov hide" id="passed"><div><h2>Mission passed</h2><div class="t" id="ps-t"></div><div class="cashup" id="ps-c"></div><div class="rp" id="ps-r"></div><div class="up" id="ps-u"></div><p style="opacity:.7;margin-top:26px">Tap to continue</p></div></div>
