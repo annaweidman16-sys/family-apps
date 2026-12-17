@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grand Theft Easel</title>
+<script>
+/* iPhone home-screen apps that draw under the status bar report a viewport that is short by the
+   status bar's height, which leaves an empty strip at the bottom. Size the app to the real screen. */
+(function(){
+  function fit(){
+    var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    var portrait = matchMedia('(orientation: portrait)').matches;
+    var h = Math.max(window.innerHeight, standalone && portrait ? screen.height : 0);
+    document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+  fit();
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#171b2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,8 +41,8 @@
 :root{color-scheme:dark;--bg:#171b2b;--street:#0b1417;--land:#22343b;--land2:#2c424a;--water:#103a47;--card:#1f2438;--line:#343b5c;--ink:#f5efe4;--mute:#a9b0cc;--pink:#e0558f;--gold:#ffc94a;--cash:#7fe394;--red:#ff4a4a;--hd:'Anton',Impact,'Arial Narrow',sans-serif;--hand:'Caveat','Bradley Hand',cursive}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{position:fixed;inset:0}
+html,body{height:100%;height:var(--app-h,100%);margin:0}
+body{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%)}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -40,8 +55,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.05;margin:0}
 <body>
 
 <style>
-#app{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .view{position:relative;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
+/* Scrolling screens start below the status bar: iOS blurs scrolled content that sits under it */
+.view:not(#v-map){margin-top:env(safe-area-inset-top,0px);padding-top:16px}
 #v-map{padding:0;overflow:hidden;background:var(--street)}
 #map{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .zoom{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 112px);display:grid;gap:8px}.zoom button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1f2438ee;color:#fff;border:1px solid #ffffff30}.zoom svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -169,7 +186,7 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
     <p class="lede">Your progress lives on this phone. Copy a backup now and then and keep it in Notes.</p>
     <div class="row" style="margin-top:0"><button class="btn ghost" id="b-backup">Copy backup</button><button class="btn ghost" id="b-restore">Restore</button></div>
     <div id="inst" class="hide"><h2 class="sec">Home screen</h2><p class="lede" id="inst-t"></p><div class="row" style="margin-top:0"><button class="btn ghost hide" id="b-inst">Add to home screen</button></div></div>
-    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 11:45 AM</div>
+    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 11:50 AM</div>
   </section>
 
 <style>
@@ -227,7 +244,7 @@ textarea{min-height:96px;resize:vertical}
 </div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:20;display:grid;background:#000000b3}
+.ov{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);z-index:20;display:grid;background:#000000b3}
 .sheet .sx{position:sticky;top:-4px;float:right;margin:-8px -6px 0 8px;width:44px;height:44px;border-radius:50%;background:#ffffff14;color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;z-index:2}
 .sheet{align-self:end;background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;width:100%;max-width:640px;justify-self:center;border-top:1px solid var(--line)}
 .sheet h2{font-size:36px}
@@ -270,7 +287,7 @@ textarea{min-height:96px;resize:vertical}
 .voucher b{font-family:var(--hand);font-size:34px;line-height:1.1;display:block;margin:8px 0}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);z-index:40;background:#0b1417f2;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center}
 </style>
-<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 11:45 AM</span></div></div></div>
+<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 11:50 AM</span></div></div></div>
 <div class="ov hide" id="call"><div><div class="av" id="c-av"><img src="img/anna.jpg" alt="A." onerror="this.replaceWith('A.')"></div><h2>A. is calling</h2><p id="c-sub">New job</p><div class="callbtns"><button id="c-no"><span style="background:#e23b3b">Lay low</span>Decline</button><button id="c-yes"><span style="background:#2fbf5b">Accept</span>Answer</button></div></div></div>
 <div class="ov hide" id="sheet"><div class="sheet" id="sheet-in"></div></div>
 <div class="ov hide" id="passed"><div><h2>Mission passed</h2><div class="t" id="ps-t"></div><div class="cashup" id="ps-c"></div><div class="rp" id="ps-r"></div><div class="up" id="ps-u"></div><p style="opacity:.7;margin-top:26px">Tap to continue</p></div></div>

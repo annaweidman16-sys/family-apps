@@ -1,6 +1,6 @@
 // Grand Theft Easel: offline support.
 // Bump VERSION on every change so installed copies pick up the update.
-const VERSION = 'gte-v4';
+const VERSION = 'gte-v5';
 const FILES = [
   './',
   'index.html',
