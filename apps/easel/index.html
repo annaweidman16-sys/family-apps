@@ -186,7 +186,7 @@ h2.sec{font-size:22px;margin:22px 0 10px;color:var(--mute)}
     <p class="lede">Your progress lives on this phone. Copy a backup now and then and keep it in Notes.</p>
     <div class="row" style="margin-top:0"><button class="btn ghost" id="b-backup">Copy backup</button><button class="btn ghost" id="b-restore">Restore</button></div>
     <div id="inst" class="hide"><h2 class="sec">Home screen</h2><p class="lede" id="inst-t"></p><div class="row" style="margin-top:0"><button class="btn ghost hide" id="b-inst">Add to home screen</button></div></div>
-    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 12:05 PM</div>
+    <div class="ver" id="ver">Grand Theft Easel · updated Dec 17, 11:55 PM</div>
   </section>
 
 <style>
@@ -287,7 +287,7 @@ textarea{min-height:96px;resize:vertical}
 .voucher b{font-family:var(--hand);font-size:34px;line-height:1.1;display:block;margin:8px 0}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);z-index:40;background:#0b1417f2;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;text-align:center}
 </style>
-<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 12:05 PM</span></div></div></div>
+<div class="ov hide" id="splash"><div><h1>Grand Theft<br>Easel</h1><div class="sub">a game for Caed</div><div class="load"><i></i></div><p class="tip" id="tip"></p><div class="tap">Tap to start <span style="opacity:.6">· updated Dec 17, 11:55 PM</span></div></div></div>
 <div class="ov hide" id="call"><div><div class="av" id="c-av"><img src="img/anna.jpg" alt="A." onerror="this.replaceWith('A.')"></div><h2>A. is calling</h2><p id="c-sub">New job</p><div class="callbtns"><button id="c-no"><span style="background:#e23b3b">Lay low</span>Decline</button><button id="c-yes"><span style="background:#2fbf5b">Accept</span>Answer</button></div></div></div>
 <div class="ov hide" id="sheet"><div class="sheet" id="sheet-in"></div></div>
 <div class="ov hide" id="passed"><div><h2>Mission passed</h2><div class="t" id="ps-t"></div><div class="cashup" id="ps-c"></div><div class="rp" id="ps-r"></div><div class="up" id="ps-u"></div><p style="opacity:.7;margin-top:26px">Tap to continue</p></div></div>
@@ -297,7 +297,7 @@ textarea{min-height:96px;resize:vertical}
 <script>
 {
 const KEY='gte-v1';
-const DEFICON={ingle:'fork',stim:'eye',movie:'film',treat:'cake',workout:'dumbbell',coffee:'cup',dust:'swirl',edge:'knife',bath:'bath',steam:'steam',light:'bulb',japan:'plane',date:'fork',day:'sun',flowers:'flower',bed:'bed',clean:'broom',story:'book',book:'book',books:'book',popin2:'bag',bridge:'bridge',window:'eye',sauna:'flame',return:'box',plants:'leaf',massage:'hands'};
+const DEFICON={ingle:'fork',stim:'eye',movie:'film',treat:'cake',workout:'dumbbell',coffee:'cup',dust:'swirl',edge:'knife',bath:'bath',steam:'steam',light:'bulb',japan:'plane',date:'fork',day:'sun',flowers:'flower',bed:'bed',clean:'broom',story:'book',book:'book',books:'book',popin2:'bag',bridge:'bridge',window:'eye',sauna:'flame',return:'box',plants:'leaf',massage:'hands',soup:'bowl'};
 const TIERS={errand:{label:'Errand',pay:100,col:'#ff5c7a',l:'A'},job:{label:'Job',pay:250,col:'#ff9a5c',l:'A'},heist:{label:'Heist',pay:500,col:'#ffc94a',l:'$'}};
 const RANKS=[[0,'Corner Sketcher'],[25,'Street Painter'],[75,'Studio Muscle'],[150,'Brush for Hire'],[250,'Oil Baron'],[400,'Gallery Kingpin']];
 // Placeholder tips: swap for inside jokes
@@ -310,7 +310,7 @@ const MAPS={
  city:{name:'New York',short:'NYC',you:'home',world:[894,900],
   spots:{home:[473,431,'Home base, Williamsburg'],mccarren:[482.1,419,'McCarren Park'],othership:[473.8,415,'Othership Williamsburg'],mcnally:[467.8,421,'McNally Jackson Williamsburg'],tj:[461.5,425.6,"Trader Joe's Williamsburg"],domino:[457.1,431,'Domino Park'],bedford:[474.5,423,'Bedford Ave'],greenpoint:[478.3,401,'Greenpoint'],bushwick:[527.6,461,'Bushwick'],dumbo:[427.4,453.4,'DUMBO'],prospect:[456.3,539.6,'Prospect Park'],les:[427.5,424,'Lower East Side'],evillage:[437.4,407,'East Village'],soho:[404.8,413.4,'SoHo'],wvillage:[403.9,388.4,'West Village'],flowers:[423.4,370.4,'Flower District'],chelsea:[401.8,364,'Chelsea galleries'],midtown:[433.6,350.2,'Midtown'],central:[460.1,297.6,'Central Park'],met:[465.2,301.2,'The Met'],lic:[487.4,370.6,'Long Island City'],astoria:[525.3,331.2,'Astoria'],bronx:[596,158.8,'Bronx Zoo'],jfk:[745.7,577.4,'JFK'],coney:[430.7,710.2,'Coney Island']}},
  reston:{name:'Reston',short:'Reston',you:'home',
-  spots:{home:[270,180,'Home base, Wedge Dr'],wholefoods:[132,178,'Whole Foods'],rtc:[195,228,'Reston Town Center'],anne:[300,128,'Lake Anne'],trail:[262,238,'W&OD Trail'],thoreau:[178,432,'Lake Thoreau'],audubon:[262,478,'Lake Audubon'],ingle:[316,306,'Ingle, Tysons']}}
+  spots:{home:[270,180,'Home base, Wedge Dr'],wholefoods:[132,178,'Whole Foods'],rtc:[195,228,'Reston Town Center'],anne:[300,128,'Lake Anne'],trail:[262,238,'W&OD Trail'],thoreau:[178,432,'Lake Thoreau'],audubon:[262,478,'Lake Audubon'],ingle:[316,306,'Ingle, Tysons'],soup:[112,122,'100 Bowls of Soup']}}
 };
 const seedMissions=[
  ['treat',"Sweet Tooth","First job. Take me to Whole Foods for a treat. We go together, I pick mine, you carry the bag.",'errand',100,'reston','wholefoods','',"Get yourself a treat too",25,'new'],
@@ -318,6 +318,7 @@ const seedMissions=[
  ['stim',"Stimulus Package","Stim walk. Take me around Reston Town Center and let's see what people are up to. This one comes back every time.",'errand',100,'reston','rtc','',"Get a seasonal beverage or treat",25,'active',1],
  ['ingle',"Prime Cut","Bonus job. Take me to lunch at Ingle, the Korean steakhouse in Tysons. Lunch runs 11 to 2:30, so don't be late.",'job',250,'reston','ingle','',"Book the table before I ask",50,'active'],
  ['coffee',"Bean There","Coffee walk. Pick a cafe and get a morning brew. This one comes back every time.",'errand',100,'reston','anne','',"Take the long way around the lake",25,'active',1],
+ ['soup',"Cold Storage","Supply run. Place an order at 100 Bowls of Soup in Herndon, pick it up, and get every container in the freezer. It all rides back to NYC with us, frozen solid.",'job',200,'reston','soup','',"Pack the cooler so nothing thaws on the drive",50,'active'],
  ['dust',"Dust Devil","The vacuum has been breathing through a sock. Pull the filter, clean it, and let it dry all the way before it goes back in.",'errand',100,'apt','hall','',"",0,'active'],
  ['edge',"Edge Work","The knives are getting soft. Sharpen the set.",'errand',150,'apt','kitchen','',"Do the kitchen scissors too",25,'active'],
  ['bath',"Hot Water","Run me a bath.",'errand',100,'apt','bath','',"Candles too",50,'active'],
@@ -389,6 +390,7 @@ const ICONS={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
  brush:'<path d="M14 4l6 6-7 7-6-6zM7 11l-4 9 9-4"/>',
  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+ bowl:'<path d="M3 11h18a9 7 0 0 1-18 0zM9 3c-1 2 1 3 0 5M14 3c-1 2 1 3 0 5"/>',
  cup:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M9 3v2M13 3v2"/>',
  bag:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',
  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
